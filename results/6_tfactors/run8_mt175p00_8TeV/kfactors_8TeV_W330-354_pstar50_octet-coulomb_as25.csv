@@ -1,0 +1,81 @@
+# TOPONIUM K-FACTORS  p p -> t t~ -> b l+ nu b~ l- nu~ (l = e, mu), 8 TeV, LO, MadGraph5_aMC@NLO 2.9.27, PDF CT25NNLO with its own alpha_s(Q).
+# Produced by toponium_study/6_tfactors.py (run run8_mt175p00_8TeV):
+#   our Green's functions (toponium.py: JKTPotential, LSSolver, CoulombExact) and our MATRIX1 patch; the student's design
+#   and definitions, with an independent SM_full sample and new seeds.
+#
+# DEFINITIONS (as his)
+#   W = m(t t~) of the six decay products, t = b + l+ + nu, t~ = b~ + l- + nu~ (parton level, off-shell tops); p* = |p_t| in the t t~ rest frame;
+#   E = W - 2 m_t, m_t = 175 GeV, Gamma_t = 1.5509 GeV.
+#   WINDOW (this file): 330 GeV <= W <= 354 GeV and p* < 50 GeV, applied as an event SELECTION on the window runs.
+#   GENERATION WINDOW (all SM_win and topo_win runs): W <= 354 GeV (TAUMAX = 354^2/S in genps.f) and p* <= 100 GeV (dummy_cuts), no lower W edge.
+#   C = SM_full = sigma_bin of the p p plain-SM sample (no window, no re-weighting) = column sigma_without: this run's own LO sample,
+#       10000000 events in 10 runs (seeds 10801..10891), sigma 5.79852 pb.
+#   SM_win_gg, topo_win_gg, SM_win_qq, topo_win_qq: the window runs below, restricted to this file's window.
+#   Delta = (topo_win_gg - SM_win_gg) + (topo_win_qq - SM_win_qq).
+#   T (column) = K = 1 + Delta/C;  sigma_with = C + Delta;  sigma_bin(run) = sigma_run x (events in bin and window)/(all events of the run).
+#
+# GENERATION: MadGraph 2.9.27, model sm. g g runs: generate g g > t t~ > w+ b w- b~, w+ > l+ vl, w- > l- vl~;
+#   q q~ runs: define q = u c d s; define q~ = u~ c~ d~ s~; generate q q~ > (same); add process q~ q > (same), the beam-swapped mirror. run_card: nevents = 1000000, iseed = new seeds (listed below),
+#   pdlabel = lhapdf (CT25NNLO member 0), use_syst = False, event_norm = average, lepton cuts off, hel_recycling = False (output flag),
+#   mc_grouped_subproc = False in the g g runs; param_card: m_t = 175, Gamma_t = 1.5509 GeV.
+#
+# MATRIX-ELEMENT MODIFICATION (topo_win and topo_full runs; Fuks et al. arXiv:2411.18962 (16), (19)-(20))
+#   g g : |M|^2 -> |M1|^2 |G1/G0|^2 + |M8|^2 |G8/G0|^2,  |M1|^2 from MadGraph's colour sum with CF1(I,J) = 2/3, |M8|^2 = |M|^2 - |M1|^2.
+#   q q~: |M|^2 -> |M|^2 |G8/G0|^2.  Applied for W <= 354 GeV, p* < 80 GeV, E >= -20 GeV (R = 1 elsewhere, as his).
+#   G/G0 by bilinear interpolation (our CALCGREEN) on E = -20..4 GeV step 0.025, p = 0..80 GeV step 0.125.
+#
+# GREEN'S FUNCTIONS: S-wave Lippmann-Schwinger equation solved as in JKT Sec. 3 (LSSolver, n = 120 per subinterval);
+#   G0(E,p) = 1/(E + i Gamma_t - p^2/m_t); alpha_s(Q) = CT25NNLO's (LHAPDF).
+#   SINGLET (R1): full JKT potential (13)-(15): JKT's two-loop alpha_s (14) at alpha_s(mZ) = 0.12, NLO bracket, IR form (15) below 5 GeV, cut (19) at q_cut = 50 MeV, d3 term (20) as an energy shift; R1 with the unshifted G0.
+#   OCTET (R8), colour factor +1/6:
+#     [used for T]  coulomb_as25: V~8 = +(1/6) 4 pi a_s/q^2, a_s = a_s(25 GeV) = 0.146880 FIXED, tree level (CoulombExact, exact)
+#
+# RUNS (1,000,000 unweighted events each; 'events' = events passing THIS file's window)
+#   SM_win_gg_s10904             g g  SM |M|^2, window only             sigma 0.0383202 pb  iseed 10904  events 809655
+#   topo_win_gg_coulomb_as25_s10914 g g  with G, octet 'coulomb_as25'      sigma 0.095377 pb  iseed 10914  events 886795
+#   SM_win_qq_s10924             q q~ SM |M|^2, window only             sigma 0.0184857 pb  iseed 10924  events 828306
+#   topo_win_qq_coulomb_as25_s10934 q q~ with G, octet 'coulomb_as25'      sigma 0.014439 pb  iseed 10934  events 801374
+#
+# OBSERVABLES AND BINS (as his): lower edge included, upper excluded. HT_ttbar = pT(t) + pT(tbar); abs_y_boost = |y_t + y_tbar|/2;
+#   abs_y_top_x_pT_top: x1 = |y_t|, x2 = pT_t.
+# ERRORS: MC statistics only; delta_err from the four window runs; T_err = sqrt((delta_err/C)^2 + (Delta*C_err/C^2)^2).
+distribution,bin,x1_lo,x1_hi,x2_lo,x2_hi,sigma_without_pb,sigma_without_err,sigma_with_pb,sigma_with_err,T,T_err,delta_pb,delta_err,
+m_ttbar_345-1600,0,345,400,,,1.203448,0.00083535747,1.2481983,0.00084055921,1.037185,8.1765155e-05,0.044750243,9.3368549e-05
+m_ttbar_345-1600,1,400,470,,,1.7802926,0.0010160252,1.7802926,0.0010160252,1,0,0,0
+m_ttbar_345-1600,2,470,550,,,1.2558191,0.00085334027,1.2558191,0.00085334027,1,0,0,0
+m_ttbar_345-1600,3,550,650,,,0.79330031,0.00067823094,0.79330031,0.00067823094,1,0,0,0
+m_ttbar_345-1600,4,650,800,,,0.47785579,0.00052638943,0.47785579,0.00052638943,1,0,0,0
+m_ttbar_345-1600,5,800,1100,,,0.23050007,0.00036558999,0.23050007,0.00036558999,1,0,0,0
+m_ttbar_345-1600,6,1100,1600,,,0.044079828,0.00015987436,0.044079828,0.00015987436,1,0,0,0
+pT_top_0-500,0,0,60,,,1.3051319,0.00086993331,1.3549448,0.00087549414,1.038167,7.9657595e-05,0.049812928,9.8519155e-05
+pT_top_0-500,1,60,100,,,1.5474867,0.00094726651,1.5474867,0.00094726651,1,0,0,0
+pT_top_0-500,2,100,150,,,1.4960023,0.00093137559,1.4960023,0.00093137559,1,0,0,0
+pT_top_0-500,3,150,200,,,0.7950524,0.00067897941,0.7950524,0.00067897941,1,0,0,0
+pT_top_0-500,4,200,260,,,0.40481009,0.00048448957,0.40481009,0.00048448957,1,0,0,0
+pT_top_0-500,5,260,320,,,0.15038655,0.00029529994,0.15038655,0.00029529994,1,0,0,0
+pT_top_0-500,6,320,400,,,0.067586994,0.00019796583,0.067586994,0.00019796583,1,0,0,0
+pT_top_0-500,7,400,500,,,0.023249792,0.00011610972,0.023249792,0.00011610972,1,0,0,0
+abs_y_top_0-2.5,0,0,0.35,,,1.3791725,0.00089426865,1.3926088,0.00089567297,1.0097423,3.6897165e-05,0.013436373,5.0136209e-05
+abs_y_top_0-2.5,1,0.35,0.85,,,1.7753729,0.0010146203,1.7921713,0.0010161808,1.0094619,3.2167233e-05,0.016798381,5.6296133e-05
+abs_y_top_0-2.5,2,0.85,1.45,,,1.5525846,0.0009488256,1.5658069,0.00095019284,1.0085163,3.322957e-05,0.013222352,5.0954983e-05
+abs_y_top_0-2.5,3,1.45,2.5,,,1.0333334,0.00077406772,1.0396171,0.00077497062,1.006081,3.6477346e-05,0.0062837133,3.7398196e-05
+pT_top_0-600,0,0,80,,,2.0824362,0.0010988656,2.1322491,0.0011032732,1.0239205,4.8964489e-05,0.049812928,9.8519155e-05
+pT_top_0-600,1,80,150,,,2.2661848,0.0011463213,2.2661848,0.0011463213,1,0,0,0
+pT_top_0-600,2,150,250,,,1.1566954,0.00081897048,1.1566954,0.00081897048,1,0,0,0
+pT_top_0-600,3,250,600,,,0.29054265,0.00041045328,0.29054265,0.00041045328,1,0,0,0
+abs_y_top_x_pT_top,0,0,0.35,0,80,0.46794431,0.00052090172,0.48138068,0.00052330894,1.0287136,0.00011180752,0.013436373,5.0136209e-05
+abs_y_top_x_pT_top,1,0,0.35,80,150,0.53541071,0.00055718862,0.53541071,0.00055718862,1,0,0,0
+abs_y_top_x_pT_top,2,0,0.35,150,250,0.29296111,0.00041215796,0.29296111,0.00041215796,1,0,0,0
+abs_y_top_x_pT_top,3,0,0.35,250,600,0.081833469,0.00021783335,0.081833469,0.00021783335,1,0,0,0
+abs_y_top_x_pT_top,4,0.35,0.85,0,80,0.60902469,0.00059425953,0.62582307,0.00059692013,1.0275824,9.6274928e-05,0.016798381,5.6296133e-05
+abs_y_top_x_pT_top,5,0.35,0.85,80,150,0.69249282,0.00063367472,0.69249282,0.00063367472,1,0,0,0
+abs_y_top_x_pT_top,6,0.35,0.85,150,250,0.37157817,0.00046417727,0.37157817,0.00046417727,1,0,0,0
+abs_y_top_x_pT_top,7,0.35,0.85,250,600,0.10122595,0.00024227276,0.10122595,0.00024227276,1,0,0,0
+abs_y_top_x_pT_top,8,0.85,1.45,0,80,0.55686953,0.00056824487,0.57009188,0.00057052488,1.0237441,9.4656044e-05,0.013222352,5.0954983e-05
+abs_y_top_x_pT_top,9,0.85,1.45,80,150,0.60734371,0.00059343886,0.60734371,0.00059343886,1,0,0,0
+abs_y_top_x_pT_top,10,0.85,1.45,150,250,0.31154026,0.00042502636,0.31154026,0.00042502636,1,0,0,0
+abs_y_top_x_pT_top,11,0.85,1.45,250,600,0.076304559,0.00021034592,0.076304559,0.00021034592,1,0,0,0
+abs_y_top_x_pT_top,12,1.45,2.5,0,80,0.41713253,0.00049180823,0.42341624,0.0004932281,1.0150641,9.1397725e-05,0.0062837133,3.7398196e-05
+abs_y_top_x_pT_top,13,1.45,2.5,80,150,0.40922379,0.00048712355,0.40922379,0.00048712355,1,0,0,0
+abs_y_top_x_pT_top,14,1.45,2.5,150,250,0.17593819,0.00031940281,0.17593819,0.00031940281,1,0,0,0
+abs_y_top_x_pT_top,15,1.45,2.5,250,600,0.030974559,0.00013401744,0.030974559,0.00013401744,1,0,0,0

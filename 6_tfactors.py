@@ -24,6 +24,9 @@ T-factor per bin = sigma_with / sigma_without.
                             from 1.49 GeV at 173 (top_width); window W <= 2 m_t + 4, selection 2 m_t - 20 <= W <= 2 m_t + 4;
                             singlet = full JKT (its two-loop alpha_s, alpha_s(mZ) = 0.12), octet = coulomb_as25 only;
                             tables per mass (table_mt, made by setup); no check sample. MSU HPCC: submit_mtscan.sh
+  run8_mt<m>_8TeV          run 7 at 8 TeV (ebeam 4000 GeV), same five m_t, Gamma_t, and the same G tables per mass (copied from
+                            run 7's results dir by setup, else made by table_mt: they do not depend on sqrt(s)); own seeds
+                            10000 + 200 i; only the 8 TeV binnings (BINNINGS_8TEV). MSU HPCC: bash submit_mtscan.sh 8TeV
 alpha_s everywhere (runs 1-6) = CT25NNLO's alpha_s(Q), as CTEQ use it: MadGraph takes alpha_s from the PDF (LHAPDF), and the
 JKT potential behind G uses the same LHAPDF alpha_s(Q) in (13) instead of JKT's two-loop (14).
 
@@ -42,6 +45,11 @@ Run from toponium_study/ with MadGraph's extra dependency (RUN = one of the name
     uv run --with six python 6_tfactors.py octetcheck run6_final_kfactors_13TeV   # singlet only (octet table = 1) vs singlet + octet
   run 7 (m_t scan): setup / smoke / one RUN NAME / kfactors / export per run7_mt*_13TeV; then
     uv run --with six python 6_tfactors.py mtscan                  # K vs m_t in the bins with an effect -> run7_mtscan_summary.txt
+  run 8 (m_t scan at 8 TeV): the same per run8_mt*_8TeV; then
+    uv run --with six python 6_tfactors.py mtscan 8TeV             # -> run8_mtscan_summary.txt
+  eta_t template (../models/SM_EtaT) against runs 7 and 8 at m_t = 172.5 (MadGraph, ~15 min):
+    uv run --with six python 6_tfactors.py etat                    # -> results/6_tfactors/etat_template/
+    uv run --with six python 6_tfactors.py etat_plot               # only the all-observables page (plots/all_observables.png)
 Output -> results/6_tfactors/{alphas_ct25nnlo.dat, green_jkt_ct25as.dat}           (shared)
           results/6_tfactors/RUN/{tfactors_13TeV.csv, summary.txt, plots/}
 MadGraph and events -> ../output/RUN/{<without dir>, <with dir>, events/*.npz} (outside the repo)
@@ -60,6 +68,8 @@ EQUATION MAP  (paper  ->  where)
                   run 7: LSSolver(JKTPotential()) at the run's m_t, Gamma_t     table_mt
   Fuks (12), C_F -> -1/6   octet tables of run 5: JKTPotential.octet_frozen
                   (freeze Q0) via LSSolver; CoulombExact (coulomb_as25)        table_window
+  Fuks 2102.11281            eta_t template: M = 343, Gamma = 2.8 GeV, g g contact vertex        ETAT, etat_compare
+  2611.03782 Table I         NNLO NRQCD sigma(eta_t + X) at 8, 13 TeV (alternative normalisation) ETAT_NRQCD
 """
 
 import glob
@@ -96,7 +106,7 @@ OCTET80 = {v: os.path.join(RES, f"green8_{v}_p80.dat") for v in OCTETS}
 
 CT25_ID = 99999000          # local LHAPDF id for CT25NNLO (its own SetIndex overflows a Fortran integer)
 CT25_SOURCES = (os.path.join(HERE, "CT25NNLO"), os.path.expanduser("~/Downloads/CT25NNLO"))
-ENERGY, EBEAM = 13, 6500.0
+ENERGY, EBEAM = 13, 6500.0     # sqrt(s) [TeV], beam energy [GeV]; select() sets them per run (CFG 'energy', run 8: 8 TeV)
 
 RUNS = {   # Fuks (14), l = e (top side), l' = mu (antitop side); WITHOUT and WITH always the same process
     # runs 1-3: ../output dirs and events deleted 2026-11-04 (results kept in results/6_tfactors/run{1,2,3}_*)
@@ -173,6 +183,19 @@ for _i, _m in enumerate(MT_SCAN):   # run 7: run 6's design at five top masses, 
                      ("qq", None, _b + 124), ("qq", "coulomb_as25", _b + 134)],
         kfiles=[(100.0, "coulomb_as25", ()), (50.0, "coulomb_as25", ())])
 
+# the 8 TeV binnings: ATLAS 8 TeV l+jets m_tt and pT_t, CMS 8 TeV dilepton |y_t| x pT_t (2D) and its two 1D axes
+BINNINGS_8TEV = ("m_ttbar_345-1600", "pT_top_0-500", "abs_y_top_0-2.5", "pT_top_0-600", "abs_y_top_x_pT_top")
+MT_SCANS = {"13TeV": "run7", "8TeV": "run8"}   # m_t scans (mtscan, mtscan_names): energy tag -> run-name prefix
+for _i, _m in enumerate(MT_SCAN):   # run 8: run 7 at 8 TeV, same m_t, Gamma_t and G tables, own seeds
+    _b = 10000 + 200 * _i           # run 7 uses 8000..8950 (+ 7000 for window smokes): no overlap
+    _r7 = f"run7_mt{_m:.2f}".replace(".", "p") + "_13TeV"
+    RUNS[f"run8_mt{_m:.2f}".replace(".", "p") + "_8TeV"] = dict(
+        RUNS[_r7], energy=8, tables_from=_r7, binnings=BINNINGS_8TEV,
+        desc=RUNS[_r7]["desc"] + "; at 8 TeV (run 7's G tables), 8 TeV binnings",
+        names=("SM_full_ll_8TeV", None), seeds=(_b + 1, None), smoke_seeds=(_b + 150, None),
+        window_runs=[("gg", None, _b + 104), ("gg", "coulomb_as25", _b + 114),
+                     ("qq", None, _b + 124), ("qq", "coulomb_as25", _b + 134)])
+
 RUN, CFG = None, None
 SM_DIR = TOPO_DIR = EV_DIR = EV_DIR_WITHOUT = GREEN_FILE = GREEN8_FILE = RES_RUN = None
 MT, WT = 173.0, 1.49                  # m_t, Gamma_t of the selected run (run 7: per mass point)
@@ -191,9 +214,13 @@ def select(run):
     """Point all run-dependent paths at RUNS[run]: output/<run>/{without, with, events}, results/6_tfactors/<run>."""
 
     global RUN, CFG, SM_DIR, TOPO_DIR, EV_DIR, EV_DIR_WITHOUT, GREEN_FILE, GREEN8_FILE, RES_RUN, MT, WT, T1_FILE, T8_FILES
+    global ENERGY, EBEAM, DISTRIBUTIONS
     if run not in RUNS:
         sys.exit(f"run must be one of {list(RUNS)}")
     RUN, CFG = run, RUNS[run]
+    ENERGY = CFG.get("energy", 13)
+    EBEAM = 500.0 * ENERGY
+    DISTRIBUTIONS = {k: ALL_DISTRIBUTIONS[k] for k in CFG.get("binnings", ALL_DISTRIBUTIONS)}   # run 8: 8 TeV ones
     MT, WT = CFG.get("mt", 173.0), CFG.get("wt", 1.49)
     if "mt" in CFG:                       # run 7: tables for this m_t, Gamma_t (table_mt, written by setup)
         T1_FILE = os.path.join(RES, run, "green1_jkt_p80.dat")
@@ -941,7 +968,16 @@ def setup():
                         f'else exec lhapdf-config "$@"; fi\n', mode=0o755)
     print(f"LHAPDF data dir {LHAPDF_DIR}: CT25NNLO (alpha_s(mZ) = {amz}) as id {CT25_ID}")
     if "mt" in CFG and not (os.path.exists(T1_FILE) and all(map(os.path.exists, T8_FILES.values()))):
-        table_mt()                    # run 7: G tables at this m_t, Gamma_t
+        src = [os.path.join(RES, CFG.get("tables_from", RUN), os.path.basename(f)) for f in [T1_FILE, *T8_FILES.values()]]
+        if CFG.get("tables_from") and all(map(os.path.exists, src)):   # run 8: run 7's tables (same m_t, Gamma_t)
+            os.makedirs(os.path.dirname(T1_FILE), exist_ok=True)
+            for a, b in zip(src, [T1_FILE, *T8_FILES.values()]):
+                put(a, b)
+            write_text(os.path.join(os.path.dirname(T1_FILE), "table_log.txt"),
+                       f"{RUN}: tables copied from {CFG['tables_from']} (m_t = {MT} GeV, Gamma_t = {WT} GeV)\n")
+            print(f"G tables copied from {CFG['tables_from']}")
+        else:
+            table_mt()                # run 7 (run 8 without run 7's tables): G tables at this m_t, Gamma_t
     if CFG.get("window"):
         setup_window(wrapper)
         if CFG["without_from"]:
@@ -992,11 +1028,11 @@ def setup():
     # cards (identical in WITHOUT and WITH)
     for d in own:
         set_cards(d, wrapper)
-    print("cards: 13 TeV, CT25NNLO, no cuts, m_t = 173, Gamma_t = 1.49, event_norm = average, multicore 10")
+    print(f"cards: {ENERGY} TeV, CT25NNLO, no cuts, m_t = 173, Gamma_t = 1.49, event_norm = average, multicore 10")
 
 
 def set_cards(d, wrapper):
-    """Cards of every run (WITHOUT and WITH identical): 13 TeV, CT25NNLO, no cuts, m_t = MT, Gamma_t = WT (173, 1.49
+    """Cards of every run (WITHOUT and WITH identical): ENERGY (13 TeV; run 8: 8 TeV), CT25NNLO, no cuts, m_t = MT, Gamma_t = WT (173, 1.49
     except run 7)."""
 
     set_card(os.path.join(d, "Cards", "run_card.dat"), {
@@ -1011,12 +1047,12 @@ def set_cards(d, wrapper):
         "run_mode": 2, "nb_core": int(os.environ.get("SLURM_CPUS_PER_TASK", 10)), "lhapdf_py3": wrapper, "automatic_html_opening": "False"})
 
 
-def mg_output(d, process):
+def mg_output(d, process, model="sm"):
     """MadGraph output d of `process` (mg5 command lines), helicity recycling off (MATRIX1 must stay ours)."""
 
     os.makedirs(os.path.dirname(d), exist_ok=True)
     script = os.path.join(OUTPUT, f"_{os.path.basename(d)}.mg5")
-    open(script, "w").write(f"set automatic_html_opening False\nimport model sm\n{process}\n"
+    open(script, "w").write(f"set automatic_html_opening False\nimport model {model}\n{process}\n"
                             f"output {d} --hel_recycling=False\n")
     subprocess.run([sys.executable, "-W", "ignore", os.path.join(MG_ROOT, "bin", "mg5_aMC"), script],
                    cwd=MG_ROOT, check=True, env=mg_env())
@@ -1059,7 +1095,7 @@ def setup_window(wrapper):
             if ch == "gg" and "mc_grouped_subproc" not in open(rc).read():   # hidden parameter: add the line
                 open(rc, "a").write(" False = mc_grouped_subproc ! as the student's gg runs\n")
     GREEN_FILE = GREEN8_FILE = None
-    print(f"cards: as run 4 (13 TeV, CT25NNLO, no cuts, m_t = {MT}, Gamma_t = {WT}, event_norm = average)")
+    print(f"cards: as run 4 ({ENERGY} TeV, CT25NNLO, no cuts, m_t = {MT}, Gamma_t = {WT}, event_norm = average)")
 
 
 # =====================================================================================
@@ -1258,7 +1294,8 @@ def fuks_pstar(t, tb):
     return np.sqrt(x ** 2 + y ** 2 + z ** 2)
 
 
-DISTRIBUTIONS = {   # name -> [(observable, edges)] (2 entries = 2D); all binnings as provided, in the order given
+ALL_DISTRIBUTIONS = {   # name -> [(observable, edges)] (2 entries = 2D); all binnings as provided, in the order given
+    # 8 TeV (BINNINGS_8TEV): the first five; 13 TeV: the rest. Runs 1-7 use all; run 8 only the 8 TeV ones
     "m_ttbar_345-1600": [("m_tt", [345, 400, 470, 550, 650, 800, 1100, 1600])],
     "pT_top_0-500": [("pT_t", [0, 60, 100, 150, 200, 260, 320, 400, 500])],
     "abs_y_top_0-2.5": [("absy_t", [0, 0.35, 0.85, 1.45, 2.5])],
@@ -1273,6 +1310,8 @@ DISTRIBUTIONS = {   # name -> [(observable, edges)] (2 entries = 2D); all binnin
     "abs_y_boost_0-2.5": [("absyboost_tt", [0, 0.25, 0.5, 0.8, 1.05, 1.3, 1.6, 1.85, 2.15, 2.5])],
     "HT_ttbar_0-2000": [("HT_tt", [0, 90, 170, 260, 360, 470, 580, 710, 830, 2000])],
 }
+DISTRIBUTIONS = ALL_DISTRIBUTIONS   # the selected run's binnings (select())
+assert all(k in ALL_DISTRIBUTIONS for k in BINNINGS_8TEV)
 
 
 def load_group(pattern, base=None):
@@ -1639,7 +1678,7 @@ def kfiles():
 
 
 def kstem(pcut, head):
-    return f"kfactors_13TeV_W{wlo():g}-{whi():g}_pstar{pcut:.0f}_octet-{head}"
+    return f"kfactors_{ENERGY}TeV_W{wlo():g}-{whi():g}_pstar{pcut:.0f}_octet-{head}"
 
 
 def kfile(pcut, head):
@@ -1694,7 +1733,7 @@ def plot_kfactors(path, outdir):
     rows, _ = read_his(path)
     m = re.search(r"pstar(\d+)_octet-(\w+?)(?:_ours)?\.csv$", os.path.basename(path))
     pcut, head = m.group(1), m.group(2)
-    info = (f"m_t = {MT:g} GeV, window {wlo():g} <= W <= {whi():g} GeV, p* < {pcut} GeV; octet '{head}'; pp -> tt -> b l nu b l nu (l = e, mu), 13 TeV, LO, "
+    info = (f"m_t = {MT:g} GeV, window {wlo():g} <= W <= {whi():g} GeV, p* < {pcut} GeV; octet '{head}'; pp -> tt -> b l nu b l nu (l = e, mu), {ENERGY} TeV, LO, "
             f"CT25NNLO\nSM_full: 10M LO events, full phase space; Delta: window runs SM_win, topo_win for gg and qqbar, 1M events each; "
             f"error bars: MC statistics")
     os.makedirs(outdir, exist_ok=True)
@@ -1766,7 +1805,7 @@ def export(subdir=""):
     out = os.path.join(src, "kfactors_final")
     os.makedirs(out, exist_ok=True)
     nocts = len(kfiles()[0][2]) + 1
-    head = (f"# Toponium K-factors (colour singlet + octet), p p -> t t~, 13 TeV, LO MadGraph5_aMC@NLO 2.9.27, CT25NNLO "
+    head = (f"# Toponium K-factors (colour singlet + octet), p p -> t t~, {ENERGY} TeV, LO MadGraph5_aMC@NLO 2.9.27, CT25NNLO "
             f"(run {RUN}; m_t = {MT:g} GeV, Gamma_t = {WT:g} GeV)\n# K = sigma(with toponium) / sigma(SM) per bin; multiply the SM prediction of the bin by K.\n"
             f"# K_norm = K / K over the whole binning: use it for distributions normalised to their own integral.\n"
             f"# stat_err: MC statistics. model_unc: p* cut (100 vs 50 GeV)"
@@ -1877,8 +1916,11 @@ def kfactors(subdir="", his=(), reflect_qq=False, tag=""):
         plot_kfactors(path, os.path.join(out, "plots", f"pstar{pcut:.0f}"))
         log("")
         log(f"{os.path.relpath(path, HERE)}")
-        log(f"  window {wlo():g} <= W <= {whi():g}, p* < {pcut:.0f}: total Delta = {delta['m_ttbar_250-3500']:.5f} pb "
-            f"(K_total = {1 + delta['m_ttbar_250-3500'] / C['w'].sum():.5f}); Delta in m_ttbar_345-1600: "
+        # total Delta from the window samples themselves (= Delta in m_ttbar_250-3500 of runs 5-7: the window lies inside it)
+        tot = sum((win[(ch, head)]["g"]["w"] * sel[(ch, head)]).sum() - (win[(ch, None)]["g"]["w"] * sel[(ch, None)]).sum()
+                  for ch in ("gg", "qq"))
+        log(f"  window {wlo():g} <= W <= {whi():g}, p* < {pcut:.0f}: total Delta = {tot:.5f} pb "
+            f"(K_total = {1 + tot / C['w'].sum():.5f}); Delta in m_ttbar_345-1600: "
             f"{delta['m_ttbar_345-1600']:.5f} pb")
         if stem in his_by_name:
             compare_his(his_by_name[stem], rows, extra, win, log)
@@ -1984,7 +2026,7 @@ def write_kfactors(path, pcut, head, extra, C, win, sel, rows):
     seeds = "new seeds (listed below)" if own else "his seeds"
     qqmir = "; add process q~ q > (same), the beam-swapped mirror" if "add process q~ q" in CFG["process_qq"] else \
             " (no mirror q~ q: half of qqbar)"
-    hdr = f"""# TOPONIUM K-FACTORS{"" if "mt" in CFG else " (OURS)"}  p p -> t t~ -> b l+ nu b~ l- nu~ (l = e, mu), 13 TeV, LO, MadGraph5_aMC@NLO 2.9.27, PDF CT25NNLO with its own alpha_s(Q).
+    hdr = f"""# TOPONIUM K-FACTORS{"" if "mt" in CFG else " (OURS)"}  p p -> t t~ -> b l+ nu b~ l- nu~ (l = e, mu), {ENERGY} TeV, LO, MadGraph5_aMC@NLO 2.9.27, PDF CT25NNLO with its own alpha_s(Q).
 # Produced by toponium_study/6_tfactors.py (run {RUN}):
 {origin}
 #
@@ -2149,11 +2191,12 @@ def octetcheck():
     return path
 
 
-def mt_summary():
-    """Run 7: K (p* < 100) per bin against m_t, from each mass point's kfactors_final/, for the bins where K != 1 at
-    some mass -> results/6_tfactors/run7_mtscan_summary.txt."""
+def mt_summary(scan="13TeV"):
+    """Runs 7 (13TeV) and 8 (8TeV): K (p* < 100) per bin against m_t, from each mass point's kfactors_final/, for the
+    bins where K != 1 at some mass -> results/6_tfactors/{run7,run8}_mtscan_summary.txt."""
 
-    names = [n for n in RUNS if n.startswith("run7_mt")]
+    pre = MT_SCANS[scan]
+    names = [n for n in RUNS if n.startswith(f"{pre}_mt")]
     tabs = {}
     for n in names:
         d = os.path.join(RES, n, "kfactors_final")
@@ -2161,9 +2204,9 @@ def mt_summary():
             tabs[RUNS[n]["mt"]] = {f: [l for l in open(os.path.join(d, f)).read().splitlines() if l and l[0] not in "#"
                                        and not l[0].isalpha()] for f in sorted(os.listdir(d)) if f.endswith(".csv")}
     if not tabs:
-        sys.exit("no run7 kfactors_final/ yet: kfactors + export each run7_mt*_13TeV first")
+        sys.exit(f"no {pre} kfactors_final/ yet: kfactors + export each {pre}_mt*_{scan} first")
     ms = sorted(tabs)
-    out = ["K = 1 + Delta/SM_full per bin (p* < 100 GeV, octet coulomb_as25, full JKT singlet) against m_t; "
+    out = [f"{scan[:-3]} TeV: K = 1 + Delta/SM_full per bin (p* < 100 GeV, octet coulomb_as25, full JKT singlet) against m_t; "
            "bins with K != 1 at some mass; +- = MC error", "m_t [GeV]:      " + "".join(f"{m:>17g}" for m in ms),
            "Gamma_t [GeV]:  " + "".join(f"{top_width(m):>17g}" for m in ms), ""]
     for f in tabs[ms[0]]:
@@ -2173,9 +2216,243 @@ def mt_summary():
                 continue
             edges = ",".join(rows[0][:-4])
             out.append(f"{f[:-4]:28s} [{edges}]".ljust(48) + "".join(f"{r[-4]:>9s} +-{r[-3]:>6s}" for r in rows))
-    path = os.path.join(RES, "run7_mtscan_summary.txt")
+    path = os.path.join(RES, f"{pre}_mtscan_summary.txt")
     open(path, "w").write("\n".join(out) + "\n")
     print("\n".join(out))
+    return path
+
+
+# =====================================================================================
+# 8. the eta_t template against the matrix-element-reweighting K-factors: runs 7 and 8 at m_t = 172.5 GeV
+# =====================================================================================
+# eta_t -> WbWb (off-shell tops), LO MadGraph, M = 343 GeV (2 m_t - 2 GeV), Gamma = 2.8 GeV (~ 2 Gamma_t). Model: ../models/SM_EtaT (SM_EtaT.fr), gEtat re-tuned
+# so that Gamma(eta_t -> W+ b W- b~) = 2.8 GeV at m_t = 172.5, Gamma_t = 1.475 (MadGraph width: 2.80 +- 0.01 GeV).
+ETAT = dict(model="SM_EtaT", M=343.0, W=2.8, gEtat=1.784, nev=200000, nev_incl=50000,
+            runs={13: "run7_mt172p50_13TeV", 8: "run8_mt172p50_8TeV"}, seeds={13: (12001, 12011), 8: (12101, 12111)},
+            # decay-chain syntax: bwcutoff (15) restricts the eta_t to |m_WbWb - 343| < 42 GeV. 'p p > etat > ...' only
+            # requires the s-channel and has no such cut: the dimension-5 g g eta_t vertex then gives an unphysical tail
+            # up to m_WbWb ~ 5 TeV (9% of the events above 400 GeV at 13 TeV)
+            process="p p > etat, (etat > w+ b w- b~, w+ > l+ vl, w- > l- vl~)", process_incl="p p > etat, etat > w+ b w- b~")
+ETAT_NRQCD = {13: 4.87, 8: 1.63}   # pb, arXiv:2611.03782 Table I, NNLO: sum over bound states below 2 m_t, zero width
+ETAT_DIR = os.path.join(OUTPUT, "etat_template")
+ETAT_RES = os.path.join(RES, "etat_template")
+
+
+def set_params(path, values):
+    """param_card entries by parameter name (the comment after the value; any case), e.g. {'MT': 172.5, 'WT': 1.475}."""
+
+    src = open(path).read()
+    for key, val in values.items():
+        pat = re.compile(rf"^(\s*(?:DECAY\s+)?\d+\s+)\S+(\s+#\s*{re.escape(key)}\s*$)", re.M | re.I)
+        src, n = pat.subn(lambda g: f"{g.group(1)}{val:.6e}{g.group(2)}", src)
+        assert n == 1, f"{key}: {n} matches in {path}"
+    open(path, "w").write(src)
+
+
+def etat_generate(E):
+    """The eta_t samples at E TeV (m_t = 172.5): the dilepton sample (as SM_full: l = e, mu) and the inclusive WbWb sample
+    (its sigma = sigma(eta_t): the rate of the template, before W -> l nu); decay chains, so bwcutoff = 15 gives |m_WbWb - 343| < 42 GeV."""
+
+    select(ETAT["runs"][E])
+    wrapper = os.path.join(LHAPDF_DIR, "lhapdf-config")
+    ev = os.path.join(ETAT_DIR, "events")
+    os.makedirs(os.path.join(ev, "logs"), exist_ok=True)
+    out = {}
+    for kind, proc, seed, nev in (("ll", ETAT["process"], ETAT["seeds"][E][0], ETAT["nev"]),
+                                  ("incl", ETAT["process_incl"], ETAT["seeds"][E][1], ETAT["nev_incl"])):
+        d = os.path.join(ETAT_DIR, f"etat_{kind}_{E}TeV")
+        if not os.path.isdir(d):
+            mg_output(d, f"generate {proc}", model=ETAT["model"])
+        rc = os.path.join(d, "Cards", "run_card.dat")
+        cuts = {k: v for k, v in (("ptl", "0.0"), ("etal", "-1.0"), ("drll", "0.0"))
+                if re.search(rf"=\s*{k}\b", open(rc).read())}   # lepton cuts off (the inclusive sample has no leptons)
+        set_card(rc, {"pdlabel": "lhapdf", "lhaid": CT25_ID, "use_syst": "False", "event_norm": "average",
+                      "ebeam1": EBEAM, "ebeam2": EBEAM, **cuts})   # as set_cards: no cuts
+        set_params(os.path.join(d, "Cards", "param_card.dat"), {
+            "MT": MT, "ymt": MT, "WT": WT, "MEtat": ETAT["M"], "WEtat": ETAT["W"], "gEtat": ETAT["gEtat"]})
+        set_config(os.path.join(d, "Cards", "me5_configuration.txt"), {
+            "run_mode": 2, "nb_core": 10, "lhapdf_py3": wrapper, "automatic_html_opening": "False"})
+        name = f"etat_{kind}_{E}TeV_s{seed}"
+        out[kind] = os.path.join(ev, f"{name}.npz")
+        generate(name, d, seed, nev, None, f"etat_{kind}", out[kind])
+    return out
+
+
+def etat_compare():
+    """K_eta = 1 + f sigma_eta(bin) / C(bin) against the matrix-element-reweighting K = 1 + Delta(bin) / C(bin) (run 7 / run 8, m_t = 172.5, p* < 100,
+    octet coulomb_as25), with C = SM_full per bin from that run's CSV and sigma_eta(bin) from the dilepton eta_t sample
+    (same observables, t = b l+ nu, tbar = b~ l- nu~). One eta_t sample, three constant normalisations f (same shape):
+      Gamma_gg     f = 1: the g g eta_t coupling from Gamma(eta_t -> g g) = 5.5 MeV (README of SM_EtaT, (11): LO Coulomb
+                   |R(0)|^2 at alpha_s = 0.15)
+      NRQCD_NNLO   f = sigma_NNLO(E) / sigma_incl(E), arXiv:2611.03782 Table I (bound states below 2 m_t, zero width)
+      equal_rate   f such that the eta_t dilepton total equals the reweighting's total Delta (shapes at equal rate)
+    -> results/6_tfactors/etat_template/{summary.txt, etat_vs_G_<E>TeV.csv, plots/<E>TeV/<binning>.png}"""
+
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    os.makedirs(ETAT_RES, exist_ok=True)
+    lines = ["STAGE 6, etat: the eta_t template (../models/SM_EtaT) against the matrix-element-reweighting K-factors (runs 7, 8 at m_t = 172.5 GeV)",
+             f"eta_t: M = {ETAT['M']:g}, Gamma = {ETAT['W']:g} GeV, gEtat = {ETAT['gEtat']} (Gamma(-> WbWb) = 2.8 GeV at m_t = 172.5, "
+             f"Gamma_t = {top_width(172.5)}), Gamma(-> gg) = 5.5 MeV; LO MadGraph, CT25NNLO, bwcutoff 15, no cuts", ""]
+    log = lambda s="": (print(s), lines.append(s))
+    samples = {E: etat_generate(E) for E in (13, 8)}
+    sig = {E: {k: float(np.load(p)["w"].mean()) for k, p in s.items()} for E, s in samples.items()}
+    for E in (13, 8):
+        select(ETAT["runs"][E])
+        g = np.load(samples[E]["ll"])
+        w = g["w"] / len(g["w"])
+        o = observables(g["t"], g["tb"])
+        Ee, ps = E_pstar(g["t"], g["tb"])
+        Wm = Ee + 2 * MT
+        rows, _ = read_his(os.path.join(RES_RUN, kfile(100.0, "coulomb_as25")))
+        # the reweighting's total Delta in the window (p* < 100), as the run's kfactors step logged it (no 8 TeV binning covers the window)
+        dtot = float(re.search(r"p\* < 100: total Delta = (\S+) pb", open(os.path.join(RES_RUN, "summary.txt")).read()).group(1))
+        f = {"Gamma_gg": 1.0, "NRQCD_NNLO": ETAT_NRQCD[E] / sig[E]["incl"], "equal_rate": dtot / w.sum()}
+        win = (Wm >= wlo()) & (Wm <= whi()) & (ps < 100)
+        log(f"{E} TeV ({RUN}): sigma(eta_t -> WbWb) = {sig[E]['incl']:.4g} pb (Gamma_gg), dilepton {w.sum():.4g} pb "
+            f"(BR {w.sum() / sig[E]['incl']:.4f}); reweighting total Delta (window {wlo():g}-{whi():g}, p* < 100) = {dtot:.4g} pb")
+        log(f"  normalisations f: " + ", ".join(f"{k} {v:.4g}" for k, v in f.items())
+            + f"  -> sigma(eta_t) = " + ", ".join(f"{k} {v * sig[E]['incl']:.3g} pb" for k, v in f.items()))
+        log(f"  eta_t dilepton sample: {w[win].sum() / w.sum():.1%} inside the reweighting window, {w[Wm < 2 * MT].sum() / w.sum():.1%} "
+            f"below 2 m_t, {w[Wm > 2 * MT + 4].sum() / w.sum():.1%} above 2 m_t + 4")
+        log(f"  {'binning':22s} {'bin':16s} {'K_MErw':>8s} " + " ".join(f"{'K_eta_' + k:>12s}" for k in f))
+        out = [["distribution", "bin", "x1_lo", "x1_hi", "x2_lo", "x2_hi", "SM_full_pb", "K_MErw", "K_MErw_err",
+                "sigma_eta_Gamma_gg_pb", "sigma_eta_err", *[f"K_eta_{k}" for k in f]]]
+        pdir = os.path.join(ETAT_RES, "plots", f"{E}TeV")
+        os.makedirs(pdir, exist_ok=True)
+        for dname, spec in DISTRIBUTIONS.items():
+            s, se = binned(o, w, spec)
+            n = len(cells(spec))
+            C = np.array([float(rows[(dname, k)]["sigma_without_pb"]) for k in range(n)])
+            K = np.array([float(rows[(dname, k)]["T"]) for k in range(n)])
+            Ke = np.array([float(rows[(dname, k)]["T_err"]) for k in range(n)])
+            Ket = {k: 1 + v * s / C for k, v in f.items()}
+            for k, (b1, b2) in enumerate(cells(spec)):
+                out.append([dname, k, *b1, *(b2 if b2 else ("", "")), C[k], K[k], Ke[k], s[k], se[k], *[Ket[q][k] for q in f]])
+                if K[k] != 1 or s[k] > 0:
+                    lab = f"[{b1[0]:g},{b1[1]:g}" + (f"|{b2[0]:g},{b2[1]:g}]" if b2 else "]")
+                    log(f"  {dname:22s} {lab:16s} {K[k]:8.4f} " + " ".join(f"{Ket[q][k]:12.4f}" for q in f))
+            fig, ax = plt.subplots(figsize=(max(7.0, 0.62 * n + 3), 4.6), layout="constrained")
+            x = np.arange(n)
+            ax.stairs(K, np.r_[x - 0.5, n - 0.5], baseline=None, color="#eb6834", lw=2.4, label="matrix-element reweighting (run %d)" % (7 if E == 13 else 8))
+            ax.errorbar(x, K, yerr=Ke, fmt="none", ecolor="#eb6834", elinewidth=1.0, capsize=2)
+            for q, c, ls in (("Gamma_gg", "#2a78d6", "-"), ("NRQCD_NNLO", "#1baf7a", "--"), ("equal_rate", "#6250d6", ":")):
+                ax.stairs(Ket[q], np.r_[x - 0.5, n - 0.5], baseline=None, color=c, ls=ls, lw=1.6,
+                          label=f"eta_t, {q}: sigma(eta_t) = {f[q] * sig[E]['incl']:.3g} pb")
+            ax.axhline(1, color="#8a8a85", lw=0.8)
+            ax.set_xticks(x, [f"{b1[0]:g}-{b1[1]:g}" + (f"\n{b2[0]:g}-{b2[1]:g}" if b2 else "") for b1, b2 in cells(spec)],
+                          fontsize=8, rotation=45 if n > 8 else 0)
+            ax.set_ylabel(r"$K = 1 + \sigma_{\rm extra} / \mathrm{SM_{full}}$")
+            ax.set_title(f"{plot_title(dname, spec)}: {E} TeV, m_t = {MT:g} GeV, LO CT25NNLO", fontsize=10)
+            ax.legend(frameon=False, fontsize=8.5)
+            ax.spines[["top", "right"]].set_visible(False)
+            fig.savefig(os.path.join(pdir, f"{dname}.png"), dpi=130)
+            plt.close(fig)
+        with open(os.path.join(ETAT_RES, f"etat_vs_G_{E}TeV.csv"), "w") as fh:
+            for r in out:
+                fh.write(",".join(x if isinstance(x, str) else f"{x:.8g}" for x in r) + "\n")
+        log("")
+    open(os.path.join(ETAT_RES, "summary.txt"), "w").write("\n".join(lines) + "\n")
+    print(etat_plot_all())
+
+
+ETAT_SERIES = (   # (CSV column, label, colour, line style, width): categorical slots 2, 1, 3, 7 (validated, light surface)
+    ("K_MErw", "Matrix-element reweighting (Green's function)", "#eb6834", "-", 2.4),
+    ("K_eta_Gamma_gg", "eta_t: g g coupling from Gamma(eta_t -> g g) = 5.5 MeV", "#2a78d6", "-", 1.4),
+    ("K_eta_NRQCD_NNLO", "eta_t: rate set to NRQCD at NNLO (arXiv:2611.03782)", "#1baf7a", (0, (5, 2)), 1.4),
+    ("K_eta_equal_rate", "eta_t: rate set equal to the reweighting excess", "#6250d6", (0, (1.2, 1.6)), 1.6))
+
+
+def etat_plot_all():
+    """All observables on one page: K per bin of every binning at 13 TeV (run 7) and 8 TeV (run 8), matrix-element reweighting against the
+    eta_t template in its three normalisations, from etat_vs_G_<E>TeV.csv and summary.txt
+    -> results/6_tfactors/etat_template/plots/all_observables.png"""
+
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    summ = open(os.path.join(ETAT_RES, "summary.txt")).read()
+    panels = []
+    for E in (13, 8):
+        rows, _ = read_his(os.path.join(ETAT_RES, f"etat_vs_G_{E}TeV.csv"))
+        sig = dict(re.findall(r"(\w+) ([\d.]+) pb", re.search(rf"^{E} TeV .*?-> sigma\(eta_t\) = (.*)$", summ, re.M | re.S)
+                              .group(1).splitlines()[0]))
+        for dname in dict.fromkeys(d for d, _ in rows):
+            panels.append((E, dname, ALL_DISTRIBUTIONS[dname], rows, sig))
+    ncol = 3
+    n13 = sum(p[0] == 13 for p in panels)
+    r13, r8 = -(-n13 // ncol), -(-(len(panels) - n13) // ncol)
+    fig, axes = plt.subplots(r13 + r8, ncol, figsize=(19, 3.7 * (r13 + r8) + 1.2), layout="constrained")
+    slots = [(r, c) for r in range(r13) for c in range(ncol)][:n13] + \
+            [(r13 + r, c) for r in range(r8) for c in range(ncol)][:len(panels) - n13]
+    used = set(slots)
+    for (E, dname, spec, rows, sig), (r, c) in zip(panels, slots):
+        ax = axes[r, c]
+        cl = cells(spec)
+        n, x = len(cl), np.arange(len(cl))
+        edges = np.r_[x - 0.5, n - 0.5]
+        for col, lab, colr, ls, lw in ETAT_SERIES:
+            y = np.array([float(rows[(dname, k)][col]) for k in range(n)])
+            ax.stairs(y, edges, baseline=None, color=colr, ls=ls, lw=lw, zorder=3 if col == "K_MErw" else 2)
+            if col == "K_MErw":
+                ye = np.array([float(rows[(dname, k)]["K_MErw_err"]) for k in range(n)])
+                ax.errorbar(x, y, yerr=ye, fmt="none", ecolor=colr, elinewidth=1.0, capsize=2, zorder=3)
+        ax.axhline(1, color="#8a8a85", lw=0.8, zorder=1)
+        for k in range(1, n):                               # 2D binning: a divider between slices of the first observable
+            if cl[k][1] is not None and cl[k][0] != cl[k - 1][0]:
+                ax.axvline(k - 0.5, color="#c3c2b7", lw=0.8, zorder=1)
+        if cl[0][1] is None:
+            ax.set_xticks(x, [f"{b1[0]:g}-{b1[1]:g}" for b1, _ in cl], fontsize=7, rotation=90 if n > 9 else 0)
+        else:                                               # 2D: ticks = second observable, slice name above each slice
+            ax.set_xticks(x, [f"{b2[0]:g}-{b2[1]:g}" for _, b2 in cl], fontsize=7, rotation=90)
+            o1, o2 = spec[0][0], spec[1][0]
+            for k in range(n):
+                if k == 0 or cl[k][0] != cl[k - 1][0]:
+                    m = sum(cl[j][0] == cl[k][0] for j in range(n))
+                    ax.text(k - 0.5 + m / 2, 1.0, f"{LABEL[o1][0]} {cl[k][0][0]:g}-{cl[k][0][1]:g}", fontsize=8,
+                            ha="center", va="bottom", color="#55554f", transform=ax.get_xaxis_transform())
+            ax.set_xlabel(f"{LABEL[o2][0]} [{LABEL[o2][1]}]", fontsize=8, color="#55554f")
+        ax.set_xlim(-0.5, n - 0.5)
+        ax.set_title(f"{E} TeV   {plot_title(dname, spec)}", fontsize=10, loc="left", color="#2b2b29",
+                     pad=16 if len(spec) == 2 else 6)
+        ax.set_ylabel("K", fontsize=9, color="#55554f")
+        ax.tick_params(axis="y", labelsize=8, colors="#55554f")
+        ax.tick_params(axis="x", colors="#55554f")
+        ax.spines[["top", "right"]].set_visible(False)
+        ax.spines[["left", "bottom"]].set_color("#c3c2b7")
+        ax.grid(axis="y", color="#e6e6e3", lw=0.6)
+        ax.set_axisbelow(True)
+    free = [axes[r, c] for r in range(r13 + r8) for c in range(ncol) if (r, c) not in used]
+    for ax in free:
+        ax.axis("off")
+    sig13, sig8 = (p[4] for p in (panels[0], panels[n13]))
+    note = ("K = 1 + sigma_extra / SM_full per bin: LO, CT25NNLO, m_t = 172.5 GeV;\n"
+            "SM_full = the plain LO sample of run 7 (13 TeV) / run 8 (8 TeV).\n\n"
+            "Matrix-element reweighting: |M|^2 of g g, q q~ -> t t~ reweighted by\n"
+            "|G/G0|^2 (singlet: full JKT; octet: Coulomb), extra rate Delta from\n"
+            "325 <= W <= 349 GeV, p* < 100 GeV (error bars: MC statistics).\n\n"
+            "eta_t: ONE sample (models/SM_EtaT, M = 343 GeV, Gamma = 2.8 GeV,\n"
+            "m_WbWb within 343 +- 42 GeV), three constant normalisations;\n"
+            "same shape, only the rate differs. sigma(eta_t), 13 / 8 TeV:\n"
+            f"  blue    g g coupling from Gamma(gg) = 5.5 MeV (LO Coulomb\n"
+            f"          |R(0)|^2, alpha_s = 0.15):  {sig13['Gamma_gg']} / {sig8['Gamma_gg']} pb\n"
+            f"  green   NRQCD NNLO, 2611.03782 Table I:  {sig13['NRQCD_NNLO']} / {sig8['NRQCD_NNLO']} pb\n"
+            f"  violet  equal to the reweighting Delta:  {sig13['equal_rate']} / {sig8['equal_rate']} pb")
+    handles = [matplotlib.lines.Line2D([], [], color=colr, ls=ls, lw=lw) for _, _, colr, ls, lw in ETAT_SERIES]
+    if free:                                                # legend and notes in the free panel
+        free[0].legend(handles, [s[1] for s in ETAT_SERIES], loc="upper left", frameon=False, fontsize=11)
+        free[0].text(0.02, 0.62, note, fontsize=9, va="top", family="monospace", color="#2b2b29",
+                     transform=free[0].transAxes)
+    else:
+        fig.legend(handles, [s[1] for s in ETAT_SERIES], loc="outside lower center", ncol=4, frameon=False, fontsize=11)
+    fig.suptitle("Toponium K-factors in every observable: matrix-element reweighting against the eta_t template "
+                 "(13 TeV: rows 1-4, 8 TeV: rows 5-6)", fontsize=14, color="#2b2b29")
+    path = os.path.join(ETAT_RES, "plots", "all_observables.png")
+    fig.savefig(path, dpi=120, facecolor="#fcfcfb")
+    plt.close(fig)
     return path
 
 
@@ -2185,10 +2462,13 @@ if __name__ == "__main__":
         if len(sys.argv) < 3:
             sys.exit(f"usage: 6_tfactors.py {cmd} RUN   with RUN one of {list(RUNS)}")
         select(sys.argv[2])
-    if cmd == "mtscan":                            # run 7: K vs m_t over the five mass points
-        mt_summary()
-    elif cmd == "mtscan_names":                    # run 7 run names, one per line (for submit_mtscan.sh)
-        print("\n".join(n for n in RUNS if n.startswith("run7_mt")))
+    scan = sys.argv[2] if len(sys.argv) > 2 else "13TeV"
+    if cmd in ("mtscan", "mtscan_names") and scan not in MT_SCANS:
+        sys.exit(f"scan must be one of {list(MT_SCANS)}")
+    if cmd == "mtscan":                            # runs 7 / 8: K vs m_t over the five mass points  (mtscan [8TeV])
+        mt_summary(scan)
+    elif cmd == "mtscan_names":                    # the scan's run names, one per line (for submit_mtscan.sh)
+        print("\n".join(n for n in RUNS if n.startswith(f"{MT_SCANS[scan]}_mt")))
     elif cmd == "table":
         table_window() if sys.argv[2:3] == ["run5"] else table()
     elif cmd == "kfactors":
@@ -2200,6 +2480,10 @@ if __name__ == "__main__":
         print(export(sys.argv[3] if len(sys.argv) > 3 else ""))
     elif cmd == "arbiter":
         arbiter()
+    elif cmd == "etat":                            # eta_t template (models/SM_EtaT) vs runs 7, 8 at m_t = 172.5
+        etat_compare()
+    elif cmd == "etat_plot":                       # the all-observables page from the etat CSVs (no MadGraph)
+        print(etat_plot_all())
     elif cmd == "octetcheck":                      # run 6: singlet only vs singlet + octet, one extra gg window run
         octetcheck()
     elif cmd == "plotk":

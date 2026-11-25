@@ -1,0 +1,1 @@
+run8_mt170p00_8TeV: tables copied from run7_mt170p00_13TeV (m_t = 170.0 GeV, Gamma_t = 1.4011 GeV)

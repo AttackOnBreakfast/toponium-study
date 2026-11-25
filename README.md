@@ -10,7 +10,7 @@ how they are compared, the solver step by step with JKT equation numbers, and al
 
 ## Files
 
-Eight Python files: one library and seven scripts you run.
+Eight Python files (one library and seven scripts you run) and one shell script, stage 7.
 
 `toponium.py` is the only library. It holds six classes, top to bottom:
 
@@ -49,6 +49,7 @@ environment itself is `.venv/`). First time only: `uv sync`. Then run each stage
 | 4 | `4_fuks_figs2to5.py` | Fuks Figs. 2-5: same events re-weighted with Fuks's G and ours. `--sample fuksproc_ct25`: Fuks's exact process (all e/mu combinations, CT25NNLO; `--generate` makes the samples with MadGraph); `--octet`: the figures with the octet in the signal (`fuksproc_ct25_octet/`); the octet study with the Green's functions in MATRIX1 writes `fuks_octet_mg/` (samples LO, A1/A18 = Fuks's tables singlet / + octet, B1/B18 = ours) | ~40 s (MadGraph: ~40 min) |
 | 5 | `5_comparison_tables.py` | CSV tables (parameters, V vs Q^2, G on E-p grids; colour singlet) for comparing with an independent solver | ~1 min |
 | 6 | `6_tfactors.py` | toponium K-factors at 13 TeV in the ATLAS/CMS binnings: LO MadGraph with \|G1/G0\|^2 on the gg colour singlet and \|G8/G0\|^2 on the octet (gg and qqbar) in MATRIX1, our G with CT25NNLO's alpha_s(Q). `uv run --with six python 6_tfactors.py <cmd> RUN`; runs below | ~4-5 h per run |
+| 7 | `7_pineappl_kfactors.sh` | the run-7/8 K-factors written into the CTEQ-TEA top-pair PineAPPL grids (MATRIX NNLO; copied from `/mnt/research/CTEQ-TEA/top_grids` on the MSU HPCC into the gitignored `grids/top_grids/<m_t>/`; `-INTEGRATED` grids skipped) with `pineappl write --scale-by-bin` -> `grids/topo/<m_t>/`; then `pineappl convolve` of SM and SM x K with CT25NNLO (all orders, central scales) -> `results/7_pineappl/CT25NNLO/<m_t>/<dataset>.csv` + `summary.txt`. Needs the `pineappl` CLI. `bash 7_pineappl_kfactors.sh [grids \| convolve [PDF]]` | ~2 + 2 min |
 
 Each stage writes `results/<stage>/summary.txt` (+ figures).
 
@@ -61,6 +62,8 @@ Each stage writes `results/<stage>/summary.txt` (+ figures).
 | **`run6_final_kfactors_13TeV`** | **final K-factors**: own SM_full (10M), q q~ and q~ q window samples, full-phase-space check. Plain CSVs per binning in `kfactors_final/` | `setup`/`smoke`/`run`/`kfactors`/`export`/`arbiter` |
 | run 6, `octetcheck` | singlet only vs singlet + octet, one extra gg window sample + gg LO samples (`octet_check.txt`). First CMS m_tt bin [250, 400]: gg singlet events only (Fuks's sample) K = 1.229; gg all colours 1.061 (+ octet 1.055); pp 1.049; pp + octet 1.042 (final). The octet repulsion removes 13.5% of the singlet excess | `octetcheck run6_final_kfactors_13TeV` |
 | `run7_mt{170p00,171p25,172p50,173p75,175p00}_13TeV` | m_t scan: run 6's design at each m_t, Gamma_t scaled at LO (`top_width`), its own G0(E, p; m_t, Gamma_t) and window 2 m_t - 20 <= W <= 2 m_t + 4; singlet full JKT (two-loop alpha_s, alpha_s(mZ) = 0.12), octet coulomb_as25. Run on the MSU HPCC (`submit_mtscan.sh`, `slurm_*.sh`). K vs m_t: `run7_mtscan_summary.txt`; per-mass CSVs with a README: `toponium_kfactors_mtscan_13TeV/` (+ `.zip`) | per run: `setup`/`smoke`/`one RUN NAME`/`kfactors`/`export`; then `mtscan` |
+| `run8_mt{170p00,171p25,172p50,173p75,175p00}_8TeV` | run 7 at 8 TeV (ebeam 4000 GeV): same m_t, Gamma_t and G tables per mass (copied from run 7's results dir by `setup`, else recomputed: they do not depend on sqrt(s)), own seeds (10000 + 200 i), only the 8 TeV binnings (ATLAS 8 TeV l+jets m_tt and pT_t; CMS 8 TeV dilepton \|y_t\| x pT_t and its 1D axes). HPCC: `bash submit_mtscan.sh 8TeV`. K vs m_t: `run8_mtscan_summary.txt` | per run as run 7; then `mtscan 8TeV` |
+| `etat_template` | the eta_t template (`../models/SM_EtaT`, M = 343, Gamma = 2.8 GeV, gEtat re-tuned to 1.784 at m_t = 172.5) as K = 1 + f sigma_eta(bin)/SM_full(bin) against the matrix-element-reweighting K-factors of runs 7 and 8 at m_t = 172.5 (same SM_full per bin, observables, CT25NNLO, LO). One eta_t sample, three constant normalisations f (same shape): Gamma_gg (g g coupling from Gamma(eta_t -> g g) = 5.5 MeV), NRQCD_NNLO (arXiv:2611.03782 Table I), equal_rate (= the reweighting total Delta). `etat_plot`: all observables on one page (`plots/all_observables.png`). eta_t samples 200k each in `../output/etat_template/` (decay-chain syntax: bwcutoff restricts m_WbWb to 343 +- 42 GeV) | `etat` (~15 min) |
 
 ## Reproduction
 

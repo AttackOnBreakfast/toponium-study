@@ -18,12 +18,13 @@ __pycache__/
 *.toc
 
 # Talk slides: kept locally, not part of the repo
-talk/
+talk
 
 # Green's-function tables on the p* <= 80 grid: regenerable in ~1 min each
 # (6_tfactors.py table run5 / octetcheck / setup of a run7_* run); see README "Reproduction"
 results/6_tfactors/*_p80.dat
 results/6_tfactors/run7_*/green*_p80.dat
+results/6_tfactors/run8_*/green*_p80.dat
 
 # Stage-4 event caches of the CT25 Fuks-process and MATRIX1-octet studies: kept locally,
 # regenerable (4_fuks_figs2to5.py --generate, --octet-mg-generate; see README "Reproduction")
@@ -33,3 +34,8 @@ results/4_fuks_figs2to5/fuks_octet_mg/_cache_*.npz
 # Diagnostics: smoke tests and previews
 results/6_tfactors/*/smoke/
 results/6_tfactors/run6_final_kfactors_13TeV/preview_qq_mirror/
+
+# PineAPPL grids from the CTEQ-TEA group area on the MSU HPCC (/mnt/research/CTEQ-TEA/top_grids): not ours to publish
+grids/
+# Stage 7 predictions from those grids: kept local for now
+results/7_pineappl/

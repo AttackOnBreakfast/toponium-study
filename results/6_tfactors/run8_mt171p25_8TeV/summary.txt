@@ -1,0 +1,15 @@
+STAGE 6, run8_mt171p25_8TeV: m_t scan, m_t = 171.25 GeV, Gamma_t = 1.4378 GeV (LO scaling): K = 1 + Delta/SM_full, own SM_full (10 x 1M); SM_win and topo_win for gg and qqbar in W <= 2 m_t + 4, p* <= 100 GeV; singlet: full JKT (two-loop alpha_s, alpha_s(mZ) = 0.12); octet: coulomb_as25; at 8 TeV (run 7's G tables), 8 TeV binnings
+
+SM_full: output/run8_mt171p25_8TeV/events, 10000000 events in 10 runs, sigma = 6.46037 pb
+SM_win_gg_s10304             seed 10304  sigma 0.0423789 pb  1000000 events; max W 346.50, max p* 99.99 GeV
+topo_win_gg_coulomb_as25_s10314 seed 10314  sigma 0.106991 pb  986459 events; max W 346.50, max p* 99.99 GeV
+SM_win_qq_s10324             seed 10324  sigma 0.020056 pb  1000000 events; max W 346.50, max p* 99.99 GeV
+topo_win_qq_coulomb_as25_s10334 seed 10334  sigma 0.0155856 pb  1000000 events; max W 346.50, max p* 100.00 GeV
+SM_win_qq_s10324             mirror check: <y_tt> = +0.0012 +- 0.0013
+topo_win_qq_coulomb_as25_s10334 mirror check: <y_tt> = -0.0015 +- 0.0013
+
+results/6_tfactors/run8_mt171p25_8TeV/kfactors_8TeV_W322.5-346.5_pstar100_octet-coulomb_as25.csv
+  window 322.5 <= W <= 346.5, p* < 100: total Delta = 0.06023 pb (K_total = 1.00932); Delta in m_ttbar_345-1600: 0.00633 pb
+
+results/6_tfactors/run8_mt171p25_8TeV/kfactors_8TeV_W322.5-346.5_pstar50_octet-coulomb_as25.csv
+  window 322.5 <= W <= 346.5, p* < 50: total Delta = 0.05716 pb (K_total = 1.00885); Delta in m_ttbar_345-1600: 0.00591 pb

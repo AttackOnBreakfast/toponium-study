@@ -704,6 +704,40 @@ wheels = [
 ]
 
 [[package]]
+name = "pineappl"
+version = "1.5.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
+    { name = "numpy", version = "2.5.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/0c/9d/2bb189ed61f53cf575010a29022f016e1880eb0cad52b4c23cb6828a10bc/pineappl-1.5.0.tar.gz", hash = "sha256:a2ef994c0de4d37ba2dea28347024d6e032186e254b06a509c5d2e7f045bcb67", size = 174314, upload-time = "2026-07-21T07:12:19.923Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/f9/29/3633cc9fbea0828d3423b0d7da4a60f3b2f7f2ded6013fa72950572ec5fd/pineappl-1.5.0-cp311-cp311-macosx_10_12_x86_64.whl", hash = "sha256:8ed54a8d6df46da9e83fadd65782a774edcd696adec8a569e7284cfd850542a0", size = 737202, upload-time = "2026-07-21T07:11:36.219Z" },
+    { url = "https://files.pythonhosted.org/packages/ab/83/a2053212134f212cf2b0c47b9ad394be7c0de1801dc175494c655a8fef79/pineappl-1.5.0-cp311-cp311-macosx_11_0_arm64.whl", hash = "sha256:e3563441a7cab7277fe191d7b0dbdfe53bc1233a726113f1a4d608d4f92c569f", size = 669350, upload-time = "2026-07-21T07:11:37.577Z" },
+    { url = "https://files.pythonhosted.org/packages/3c/5b/c61ccb5387f8f36a404c5b2f544740f2f853d4861eaa68788e9befb8f153/pineappl-1.5.0-cp311-cp311-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:0365054c9a6f70b5cfa6312920ac49787fa8d516badcb35a8fa3f945c1f355af", size = 691264, upload-time = "2026-07-21T07:11:39.002Z" },
+    { url = "https://files.pythonhosted.org/packages/5c/41/706ddf39a1559fb818b3fc920ba675e4fd2ae46a89de91901b5b9fa85d76/pineappl-1.5.0-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:4b5ec47375e61950b60bbd881ced5c84580a5d78e0c91ce000fd05b7731feb2b", size = 759804, upload-time = "2026-07-21T07:11:40.454Z" },
+    { url = "https://files.pythonhosted.org/packages/37/97/83ee0a55681eb7ebbb58a046a03dfc83efb430d01e03446fb3f90ea9ea5d/pineappl-1.5.0-cp311-cp311-win_amd64.whl", hash = "sha256:850a13918cfe6d0f5d4542bf06f3ef99798e21851c08011e4033627e0987e6e7", size = 718616, upload-time = "2026-07-21T07:11:41.827Z" },
+    { url = "https://files.pythonhosted.org/packages/43/d9/9d0b0469d8fc2bb2b77948354d65673f4adaeb5288e8f5af471c8a923516/pineappl-1.5.0-cp312-cp312-macosx_10_12_x86_64.whl", hash = "sha256:6bdd928010f13d1d735b4de7cdaabdb1a06a59ad93876561ccf8d9f4c6780d12", size = 734918, upload-time = "2026-07-21T07:11:43.043Z" },
+    { url = "https://files.pythonhosted.org/packages/d5/09/e1ee278b2ea1b60a33d983f355e6e794f6c1d3d9653f66c9d92dd0d942de/pineappl-1.5.0-cp312-cp312-macosx_11_0_arm64.whl", hash = "sha256:ba0ffd0f511a26700eb370e3b121986ed07daf6c2f5c1a8cc5e8064bbb9c307f", size = 668405, upload-time = "2026-07-21T07:11:44.457Z" },
+    { url = "https://files.pythonhosted.org/packages/87/e7/1a804806d3f96edad43177e989ee1620ed7d24faf05159a7575d0381722e/pineappl-1.5.0-cp312-cp312-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:e71681570ced0eef060fbf4b3dad85e896a40724c153f2acba11c937d290a848", size = 692076, upload-time = "2026-07-21T07:11:45.788Z" },
+    { url = "https://files.pythonhosted.org/packages/37/79/254291573e7f8e87c39be248827aacac0f0b9a3d73564224c914240ebca2/pineappl-1.5.0-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:5cead8a3d75b7223eb39ecb4c01db2a1162d15febdcc88d8d6d5e98cb1de662b", size = 760404, upload-time = "2026-07-21T07:11:47.155Z" },
+    { url = "https://files.pythonhosted.org/packages/36/77/7719cf4d59c20fc5f59b3c9c157ee78c9fbeb8fceadae4c8b9997dacc121/pineappl-1.5.0-cp312-cp312-win_amd64.whl", hash = "sha256:a929709875cf74d3d698974bd55a19d44eb37bba2bc6a6f151bd4c1f8e795fe7", size = 715470, upload-time = "2026-07-21T07:11:48.403Z" },
+    { url = "https://files.pythonhosted.org/packages/02/4a/a147781ca91f43db3b390e3d8752533023e751fcd84129292f197410a8c1/pineappl-1.5.0-cp313-cp313-macosx_10_12_x86_64.whl", hash = "sha256:385819eae69553f3c6cab6b6f9e456e1361372009e5a074f7e92380302057982", size = 734817, upload-time = "2026-07-21T07:11:49.889Z" },
+    { url = "https://files.pythonhosted.org/packages/24/b0/0852abc6f3735528552a8bd08d2f07451417ba31e9fe3f32a393b6e8a79a/pineappl-1.5.0-cp313-cp313-macosx_11_0_arm64.whl", hash = "sha256:462c1d7aad8886a2f4a3d05a7b00d512e243419b83befc5889a1e58bc8f18ab1", size = 668357, upload-time = "2026-07-21T07:11:51.255Z" },
+    { url = "https://files.pythonhosted.org/packages/8d/3e/8943b65e8a7c5dbfebaff2a7359d2fd4528dfe89b057a6a5e16e56d08884/pineappl-1.5.0-cp313-cp313-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:ac1140e6daa579600b3cf529e29d19c9ba801572f7f2839a72e6606bef908ad5", size = 691835, upload-time = "2026-07-21T07:11:52.435Z" },
+    { url = "https://files.pythonhosted.org/packages/63/1c/9a60e288fd27a6bdb5819870e741a79bbaca9c3953ffbe4f90964eccc779/pineappl-1.5.0-cp313-cp313-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:23e5cdd2d27d2248a28d51f8e33babacd9fdbecd337a099a90f23b5e9e8f8016", size = 760235, upload-time = "2026-07-21T07:11:53.88Z" },
+    { url = "https://files.pythonhosted.org/packages/8e/64/98ab70b7ce8c0335c6c2b31a18cf3bf5aa164f068e4f1dd888a536fb9fa8/pineappl-1.5.0-cp313-cp313-win_amd64.whl", hash = "sha256:c219a82008843fd55d3e0dbbc48a20edf6d3047a48f0672384ed9b355533f1a5", size = 715408, upload-time = "2026-07-21T07:11:55.203Z" },
+    { url = "https://files.pythonhosted.org/packages/00/56/d0d3e23095c475c57ca2366d1ee735b09fe736654c807118c1c7c64561fc/pineappl-1.5.0-cp314-cp314-macosx_10_12_x86_64.whl", hash = "sha256:32ba64bab41e888196974d85f373ead1e0f695b80bd570427ea31dd10d9fc93a", size = 733088, upload-time = "2026-07-21T07:11:56.584Z" },
+    { url = "https://files.pythonhosted.org/packages/ae/9d/247bf43caada3943acb792a480e719f93f1daaeb09b01538169ebf4f9b57/pineappl-1.5.0-cp314-cp314-macosx_11_0_arm64.whl", hash = "sha256:b7e8763b39d53a1e5fa3ce1d1440ab2ed5d733fd06a8409e3d326b2dc79e0d9e", size = 666799, upload-time = "2026-07-21T07:11:58.295Z" },
+    { url = "https://files.pythonhosted.org/packages/bb/96/09d64e504abea6f065223702b70d623e165fe3709faec4d1b5be4a400ee4/pineappl-1.5.0-cp314-cp314-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:1103859bdc32d9154f64cc6f41f696be9280bceb36038bca674e49fe8fb9dd33", size = 690401, upload-time = "2026-07-21T07:11:59.744Z" },
+    { url = "https://files.pythonhosted.org/packages/a7/5d/81f90a9796db185cc270cab8c58f3b3213d9c83230ee52f652d5a8b1c3d1/pineappl-1.5.0-cp314-cp314-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:4c030c921dd3b3df2677948068e043938b24484bc9b95efc6e938b18da19a0e9", size = 758571, upload-time = "2026-07-21T07:12:01.222Z" },
+    { url = "https://files.pythonhosted.org/packages/dd/40/7562a9d827ea632eb73897efa0520ee8dfae32a61ee52328b7e533ae2c8d/pineappl-1.5.0-cp314-cp314-win_amd64.whl", hash = "sha256:a934173e8828d1ed062acc33a4f4584cc44482490600efd5e6eda6e131bd109c", size = 714086, upload-time = "2026-07-21T07:12:02.437Z" },
+    { url = "https://files.pythonhosted.org/packages/37/f4/48b16ff0f29ce2f323a2474b733c8e4a58d7f6e1187ba1b4e6d78ff35e27/pineappl-1.5.0-pp311-pypy311_pp73-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:8ec3ee4a78b5b0d772fd770aa2d09036fbce3b518b9a4be573b0c8e06d1d780f", size = 692765, upload-time = "2026-07-21T07:12:17.336Z" },
+    { url = "https://files.pythonhosted.org/packages/c0/62/5a3ae0eaecf97c4b06d358aa787b43aef764bba601bff896820fae868283/pineappl-1.5.0-pp311-pypy311_pp73-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:3e2eb51ac1f732877c13f58c5ac01cdce7f31b8ec01cc7c8029fdd1cd37783a3", size = 761028, upload-time = "2026-07-21T07:12:18.744Z" },
+]
+
+[[package]]
 name = "pyparsing"
 version = "3.3.3"
 source = { registry = "https://pypi.org/simple" }
@@ -889,6 +923,7 @@ dependencies = [
     { name = "matplotlib" },
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
     { name = "numpy", version = "2.5.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+    { name = "pineappl" },
     { name = "scipy", version = "1.17.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
     { name = "scipy", version = "1.18.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
 ]
@@ -897,5 +932,6 @@ dependencies = [
 requires-dist = [
     { name = "matplotlib", specifier = ">=3.10.9" },
     { name = "numpy", specifier = ">=2.2.6" },
+    { name = "pineappl", specifier = ">=1.5" },
     { name = "scipy", specifier = ">=1.15.3" },
 ]

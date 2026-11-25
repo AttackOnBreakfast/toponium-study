@@ -1,8 +1,9 @@
 #!/bin/bash
-# Run 7 (m_t scan, five masses) on the MSU HPCC, all jobs at once with dependencies:
+# An m_t scan (five masses) on the MSU HPCC, all jobs at once with dependencies: run 7 (13 TeV, default) or run 8 (8 TeV)
 #   per mass: setup (the five set-ups one after another: they share lhapdf_data/) -> its 14 samples -> kfactors + export
-#   at the end: the K vs m_t summary (results/6_tfactors/run7_mtscan_summary.txt)
-# Usage: bash submit_mtscan.sh                   (from toponium_study/, on a dev node)
+#   at the end: the K vs m_t summary (results/6_tfactors/{run7,run8}_mtscan_summary.txt)
+# Usage: bash submit_mtscan.sh                   (from toponium_study/, on a dev node): run 7, 13 TeV
+#        bash submit_mtscan.sh 8TeV              run 8, 8 TeV (options below go in front: QOS=scavenger bash submit_mtscan.sh 8TeV)
 #        QOS=scavenger bash submit_mtscan.sh     the 70 sample jobs in the scavenger QOS (preemptible: a preempted
 #        sample is requeued and restarts from scratch; finished samples are kept). Setup and kfactors jobs stay normal.
 #        CONSTRAINT=amd24 ...                    all Python jobs only on nodes with that feature (the uv Python was built on
@@ -11,6 +12,7 @@
 # A failed sample leaves its later jobs pending (DependencyNeverSatisfied): resubmit that sample with slurm_one.sh,
 # then the kfactors job by hand (finished samples are skipped, so resubmitting is cheap).
 set -e
+SCAN=${1:-13TeV}
 cd /mnt/home/filippo3/MG5_aMC_v2_9_27/toponium_study
 module load LHAPDF/6.5.4-GCC-12.3.0
 source ~/.local/bin/env
@@ -23,7 +25,7 @@ CONS=""
 SAMPLE_OPTS="$SAMPLE_OPTS $CONS"
 prev=""
 finals=""
-for RUN in $($PY mtscan_names); do
+for RUN in $($PY mtscan_names "$SCAN"); do
   if [ -n "$SKIP_SETUP" ]; then
     s=""; DEP=""
   else
@@ -39,5 +41,5 @@ for RUN in $($PY mtscan_names); do
   prev=$s
   echo "$RUN: setup ${s:-skipped}, 14 samples ${ids#:}, kfactors $k"
 done
-m=$(sbatch --parsable $CONS --dependency=afterok$finals slurm_kfactors.sh mtscan)
+m=$(sbatch --parsable $CONS --dependency=afterok$finals slurm_kfactors.sh mtscan "$SCAN")
 echo "summary $m"
