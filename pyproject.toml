@@ -5,5 +5,6 @@ requires-python = ">=3.11"
 dependencies = [
     "matplotlib>=3.10.9",
     "numpy>=2.2.6",
+    "pineappl>=1.5",
     "scipy>=1.15.3",
 ]
