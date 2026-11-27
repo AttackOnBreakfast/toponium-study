@@ -59,31 +59,34 @@ def alpha_mu(variant, colour, mu):
     return float(tf6.ct25_alphas(tf6.OCTET_Q ** 2)), False
 
 
-def t_path(colour, m, variant, xf):
-    return os.path.join(TAB, f"T_{colour}_mt{m:.2f}_{variant}_mu{xf:g}.npy")
+def t_path(colour, m, variant, xf, width="LO"):
+    w = "" if width == "LO" else f"_{width}"
+    return os.path.join(TAB, f"T_{colour}_mt{m:.2f}_{variant}_mu{xf:g}{w}.npy")
 
 
 def tables(m):
-    """T1, T2 on stage 4's grid (E -20..4 by 0.025, p 0..100 by 0.125), Gamma_LO(m), n = 120 -> (2, NE, NP) arrays."""
+    """T1, T2 on stage 4's grid (E -20..4 by 0.025, p 0..100 by 0.125), Gamma_LO(m), n = 120 -> (2, NE, NP) arrays;
+    and the baseline at mu = m_t with Gamma_NLO(m) [Chen] (the collaborator's width in G)."""
 
     os.makedirs(TAB, exist_ok=True)
     Eg, Pg = S4.E0 + S4.DE * np.arange(S4.NE), np.maximum(S4.P0 + S4.DP * np.arange(S4.NP), 1e-3)
-    G = Widths.lo_scaled(m)
-    for variant in VARIANTS:
-        for colour in ("singlet", "octet"):
-            for xf in MU_F:
-                path = t_path(colour, m, variant, xf)
-                if os.path.exists(path):
-                    continue
-                if variant == "own" and colour == "octet" and xf != 1.0:
-                    continue                              # fixed coupling: no scale
-                t0 = time.time()
-                a, v2 = alpha_mu(variant, colour, xf * m)
-                b = BornSeries(a, xf * m, colour, 0, S4.N_NODES, m, G, one_loop=v2)
-                T = np.array([b.T(E, Pg) for E in Eg]).transpose(1, 0, 2)
-                np.save(path + ".tmp.npy", T)
-                os.replace(path + ".tmp.npy", path)
-                print(f"{os.path.basename(path)}: alpha = {a:.5f}, V2 {v2}, {time.time() - t0:.0f} s", flush=True)
+    todo = [(v, c, xf, "LO") for v in VARIANTS for c in ("singlet", "octet") for xf in MU_F]
+    todo += [("baseline", c, 1.0, "NLO") for c in ("singlet", "octet")]
+    for variant, colour, xf, width in todo:
+        G = S4.gamma_G(width, m)
+        path = t_path(colour, m, variant, xf, width)
+        if os.path.exists(path):
+            continue
+        if variant == "own" and colour == "octet" and xf != 1.0:
+            continue                              # fixed coupling: no scale
+        t0 = time.time()
+        a, v2 = alpha_mu(variant, colour, xf * m)
+        b = BornSeries(a, xf * m, colour, 0, S4.N_NODES, m, G, one_loop=v2)
+        T = np.array([b.T(E, Pg) for E in Eg]).transpose(1, 0, 2)
+        np.save(path + ".tmp.npy", T)
+        os.replace(path + ".tmp.npy", path)
+        print(f"{os.path.basename(path)}: alpha = {a:.5f}, V2 {v2}, Gamma = {G:.4f}, {time.time() - t0:.0f} s",
+              flush=True)
 
 
 def checks():
@@ -141,21 +144,23 @@ def kfactors(run):
     t0 = time.time()
     R = S4.load_run(run, log)
     ev, C, m = R["ev"], R["C"], R["m"]
-    R2 = {c: np.load(S4.table_path(c, m, "LO")) for c in ("singlet", "octet")}
-    r2 = {ch: {c: S4.interp(R2[c], g["E"], g["ps"]) for c in R2} for ch, g in ev.items()}
+    r2w = {}
+    for width in ("LO", "NLO"):                 # |R|^2 with Gamma_LO (as the events) or Gamma_NLO in G (stage 4 tables)
+        R2 = {c: np.load(S4.table_path(c, m, width)) for c in ("singlet", "octet")}
+        r2w[width] = {ch: {c: S4.interp(R2[c], g["E"], g["ps"]) for c in R2} for ch, g in ev.items()}
 
-    def T(colour, variant, xf, ch):
-        path = t_path(colour, m, variant, xf if not (variant == "own" and colour == "octet") else 1.0)
+    def T(colour, variant, xf, ch, width="LO"):
+        path = t_path(colour, m, variant, xf if not (variant == "own" and colour == "octet") else 1.0, width)
         tab = np.load(path)
         g = ev[ch]
         return [np.where(g["E"] >= S4.E0, _interp0(tab[k], g["E"], g["ps"]), 0.0) for k in (0, 1)]
 
-    def factor(ch, n, variant, xf):
-        g = ev[ch]
+    def factor(ch, n, variant, xf, width="LO"):
+        g, r2 = ev[ch], r2w[width]
         if n == 0:
             Ts = {c: (0.0, 0.0) for c in ("singlet", "octet")}
         else:
-            Ts = {c: T(c, variant, xf, ch) for c in (("singlet", "octet") if ch == "gg" else ("octet",))}
+            Ts = {c: T(c, variant, xf, ch, width) for c in (("singlet", "octet") if ch == "gg" else ("octet",))}
         sub = {c: (r2[ch][c] - 1 - Ts[c][0] - (Ts[c][1] if n == 2 else 0.0)) for c in Ts}
         f = g["f1"] * sub["singlet"] + (1 - g["f1"]) * sub["octet"] if ch == "gg" else sub["octet"]
         return f * g["rw"]
@@ -166,6 +171,11 @@ def kfactors(run):
             for xf in (MU_F if variant == "baseline" else (1.0,)):
                 key = f"{tag} {variant} mu={xf:g}m_t"
                 factors[key] = ({ch: (factor(ch, n, variant, xf), g["w"]) for ch, g in ev.items()}, C["w"])
+    # the collaborator's width set-up: Gamma_NLO in G and in the subtracted T's, Gamma_LO in the events
+    factors["LO excess, NLO width in G"] = ({ch: (factor(ch, 0, None, None, "NLO"), g["w"]) for ch, g in ev.items()}, C["w"])
+    for n, tag in ((2, "NNLO"), (1, "NLO")):
+        factors[f"{tag} baseline mu=1m_t, NLO width in G"] = (
+            {ch: (factor(ch, n, "baseline", 1.0, "NLO"), g["w"]) for ch, g in ev.items()}, C["w"])
     head = (f"# extended stage 5, {run}: K' = 1 + Delta_matched/C (LO excess, matched to NLO / NNLO baselines), "
             f"m_t = {m:g}, Gamma = {Widths.lo_scaled(m)}, p* < PCUT\n")
     res = S4.K_tables(R, factors, "NNLO baseline mu=1m_t", out, f"kprime_{tf6.ENERGY}TeV", head, log)
@@ -174,7 +184,7 @@ def kfactors(run):
         e = tf6.ALL_DISTRIBUTIONS[dname][0][1]
         log(f"  {dname} bin {e[k]:g}-{e[k + 1]:g} (p* < 100):")
         for s in factors:
-            log(f"    {s:28s} K' = {K[s][k]:.5f} +- {Ke[s][k]:.5f}")
+            log(f"    {s:38s} K' = {K[s][k]:.5f} +- {Ke[s][k]:.5f}")
     log(f"({time.time() - t0:.0f} s)")
     open(os.path.join(out, "summary.txt"), "w").write("\n".join(lines) + "\n")
 

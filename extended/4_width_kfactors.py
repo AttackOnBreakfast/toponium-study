@@ -4,7 +4,8 @@
 Per run ext_mt<m>_<E>TeV (runs 7/8's design at that mass and energy):
     Delta_bin = sum_{gg} w [f1 (|R1|^2 - 1) + (1 - f1)(|R8|^2 - 1)] + sum_{qq} w (|R8|^2 - 1)      (Fuks (16), offline)
     K_bin = 1 + Delta_bin / C_bin,    C = runs 7/8's own SM_full (10 x 1M, read only),
-f1 per g g event from stage 3; window and selection as runs 7/8: reweighting for W <= 2 m_t + 4, p* < 100, E >= -20,
+f1 per g g event from stage 3; window and selection as runs 7/8: reweighting for W <= 2 m_t + 4, p* < p_rw = 80 (R = 1 above,
+as runs 7/8's MATRIX1), E >= -20,
 selection 2 m_t - 20 <= W <= 2 m_t + 4 and p* < pcut (100 and 50: the two K files of runs 7/8).
 The events carry Gamma_LO(m_t) in their Breit-Wigners (MadGraph's fixed width).
 
@@ -168,7 +169,7 @@ def load_run(run, log=print):
     for ch, g in ev.items():
         g["o"] = tf6.observables(g["t"], g["tb"])
         g["E"], g["ps"] = tf6.E_pstar(g["t"], g["tb"])          # E = W - 2 m_t of this run
-        g["rw"] = (g["E"] + 2 * m <= tf6.whi()) & (g["ps"] < 100.0) & (g["E"] >= E0)     # MATRIX1's region
+        g["rw"] = (g["E"] + 2 * m <= tf6.whi()) & (g["ps"] < cfg["p_rw"]) & (g["E"] >= E0)  # MATRIX1's region
     return dict(run=run, cfg=cfg, m=m, src=src, ev=ev, C=C, oC=oC)
 
 
