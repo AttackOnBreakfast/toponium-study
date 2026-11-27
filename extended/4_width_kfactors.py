@@ -146,22 +146,18 @@ def run7_csv(run, pcut):
     return path, rows
 
 
-def kfactors(run):
-    s2 = samples_module()
+def load_run(run, log=print):
+    """Events of a stage-2 run (w per event in pb, t, tb, observables, E, p*; f1 for g g) and C = runs 7/8's SM_full."""
+
     tf6.select(run)
-    cfg = s2.tf6.RUNS[run]
+    cfg = S2.tf6.RUNS[run]
     m = float(cfg["mt"])
-    out = os.path.join(OUT, run)
-    os.makedirs(out, exist_ok=True)
-    lines = []
-    log = lambda s="": (print(s, flush=True), lines.append(s))
-    t0 = time.time()
-    # events
     ev = {}
-    for name, ch, seed in s2.samples():
+    for name, ch, seed in S2.samples():
         path = os.path.join(tf6.EV_DIR, f"{name}.npz")
         d = np.load(path)
-        ev[ch] = dict(w=d["w"] / len(d["w"]), t=d["t"], tb=d["tb"])
+        ev[ch] = dict(w=d["w"] / len(d["w"]), t=d["t"], tb=d["tb"], aqcdup=d["aqcdup"], scalup=d["scalup"],
+                      path=path)
         if ch == "gg":
             ev[ch]["f1"] = np.load(path.replace(".npz", "_f1.npy"))
         log(f"{name}: {len(d['w'])} events, sigma {d['w'].mean():.5g} pb")
@@ -172,6 +168,60 @@ def kfactors(run):
     for ch, g in ev.items():
         g["o"] = tf6.observables(g["t"], g["tb"])
         g["E"], g["ps"] = tf6.E_pstar(g["t"], g["tb"])          # E = W - 2 m_t of this run
+        g["rw"] = (g["E"] + 2 * m <= tf6.whi()) & (g["ps"] < 100.0) & (g["E"] >= E0)     # MATRIX1's region
+    return dict(run=run, cfg=cfg, m=m, src=src, ev=ev, C=C, oC=oC)
+
+
+def K_tables(R, factors, ref, out, stem, head, log=print, suffix=""):
+    """factors: {scenario: ({ch: (Delta factor per event, event weight)}, C weights)} -> per p* cut a CSV
+    out/<stem>_pstar<cut><suffix>.csv with K, its MC error and the MC error of K - K[ref] (same events) per bin.
+    Returns {(pcut, distribution): (K, K_err, dK_err)}."""
+
+    ev, oC, m = R["ev"], R["oC"], R["m"]
+    res = {}
+    for pcut in PCUTS:
+        sel = {ch: (g["E"] + 2 * m >= tf6.wlo()) & (g["E"] + 2 * m <= tf6.whi()) & (g["ps"] < pcut) for ch, g in ev.items()}
+        rows = []
+        F0, wC0 = factors[ref]
+        for dname, spec in tf6.DISTRIBUTIONS.items():
+            K, Ke, dK = {}, {}, {}
+            c0 = tf6.binned(oC, wC0, spec)[0]
+            for scen, (F, wC) in factors.items():
+                c, ce = tf6.binned(oC, wC, spec)
+                parts = [tf6.binned(ev[ch]["o"], F[ch][1] * F[ch][0] * sel[ch], spec) for ch in ev]
+                d = sum(p[0] for p in parts)
+                de = np.sqrt(sum(p[1] ** 2 for p in parts))
+                K[scen], Ke[scen] = 1 + d / c, np.sqrt((de / c) ** 2 + (d * ce / c ** 2) ** 2)
+                err = np.zeros(len(c))           # K - K[ref] on the same events: per-bin weights w F/c - w0 F0/c0
+                for k in range(len(c)):
+                    if c[k] > 0:
+                        err[k] = np.sqrt(sum(tf6.binned(ev[ch]["o"], (F[ch][1] * F[ch][0] / c[k]
+                                                                        - F0[ch][1] * F0[ch][0] / c0[k]) * sel[ch],
+                                                        spec)[1][k] ** 2 for ch in ev))
+                dK[scen] = err
+            for k, (b1, b2) in enumerate(tf6.cells(spec)):
+                rows.append([dname, k, *b1, *(b2 if b2 else ("", "")),
+                             *[x for s in factors for x in (K[s][k], Ke[s][k], dK[s][k])]])
+            res[(pcut, dname)] = (K, Ke, dK)
+        path = os.path.join(out, f"{stem}_pstar{pcut:.0f}{suffix}.csv")
+        with open(path, "w") as f:
+            f.write(head.replace("PCUT", f"{pcut:.0f}"))
+            f.write("distribution,bin,x1_lo,x1_hi,x2_lo,x2_hi," +
+                    ",".join(f"K[{s}],K_err[{s}],dK_vs_{ref.replace(' ', '_')}_err[{s}]" for s in factors) + "\n")
+            for r_ in rows:
+                f.write(",".join(f"{x:.8g}" if isinstance(x, float) else str(x) for x in r_) + "\n")
+        log(f"{os.path.relpath(path, HERE)}")
+    return res
+
+
+def kfactors(run):
+    out = os.path.join(OUT, run)
+    os.makedirs(out, exist_ok=True)
+    lines = []
+    log = lambda s="": (print(s, flush=True), lines.append(s))
+    t0 = time.time()
+    R = load_run(run, log)
+    ev, C, oC, m, src, cfg = R["ev"], R["C"], R["oC"], R["m"], R["src"], R["cfg"]
     # factor tables
     t7 = {"singlet": study_file("results", "6_tfactors", src, "green1_jkt_p80.dat"),
           "octet": study_file("results", "6_tfactors", src, "green8_coulomb_as25_p80.dat")}
@@ -186,7 +236,6 @@ def kfactors(run):
             if not have7:
                 log("run 7 tables not found: no validation")
                 continue
-            tab = {c: np.abs(tf6.load_table(t7[c])) ** 2 for c in t7}
             r = {ch: {c: np.abs(tf6.interp_table(tf6.load_table(t7[c]), g["E"], g["ps"])) ** 2 for c in t7}
                  for ch, g in ev.items()}
         else:
@@ -195,51 +244,17 @@ def kfactors(run):
             r = {ch: {c: interp(tab[c], g["E"], g["ps"]) for c in tab} for ch, g in ev.items()}
         F = {}
         for ch, g in ev.items():
-            rw = (g["E"] + 2 * m <= tf6.whi()) & (g["ps"] < 100.0) & (g["E"] >= E0)     # MATRIX1's region
             if ch == "gg":
                 f = g["f1"] * (r[ch]["singlet"] - 1) + (1 - g["f1"]) * (r[ch]["octet"] - 1)
             else:
                 f = r[ch]["octet"] - 1
-            F[ch] = (f * rw, g["w"] * bw_weight(scen, g["t"], g["tb"], m))
+            F[ch] = (f * g["rw"], g["w"] * bw_weight(scen, g["t"], g["tb"], m))
         factors[scen] = (F, C["w"] * bw_weight(scen, C["t"], C["tb"], m))
 
-    res = {}
+    head = (f"# extended stage 4, {run}: K = 1 + Delta/C per width scenario (offline on {cfg['src']}'s design; "
+            f"exact colour split), m_t = {m:g}, Gamma_LO = {Widths.lo_scaled(m)}, p* < PCUT\n")
+    res = K_tables(R, factors, "LO(m_t)", out, f"kfactors_{tf6.ENERGY}TeV", head, log, suffix="_widths")
     for pcut in PCUTS:
-        sel = {ch: (g["E"] + 2 * m >= tf6.wlo()) & (g["E"] + 2 * m <= tf6.whi()) & (g["ps"] < pcut) for ch, g in ev.items()}
-        rows = []
-        for dname, spec in tf6.DISTRIBUTIONS.items():
-            K, Ke, dK = {}, {}, {}
-            for scen, (F, wC) in factors.items():
-                c, ce = tf6.binned(oC, wC, spec)
-                parts = [tf6.binned(ev[ch]["o"], F[ch][1] * F[ch][0] * sel[ch], spec) for ch in ev]
-                d = sum(p[0] for p in parts)
-                de = np.sqrt(sum(p[1] ** 2 for p in parts))
-                K[scen], Ke[scen] = 1 + d / c, np.sqrt((de / c) ** 2 + (d * ce / c ** 2) ** 2)
-                F0, wC0 = factors["LO(m_t)"]
-                c0 = tf6.binned(oC, wC0, spec)[0]
-                # error of K - K(LO) on the same events: per-bin weights (w F / c - w0 F0 / c0)
-                err = np.zeros(len(c))
-                for k in range(len(c)):
-                    if c[k] <= 0:
-                        continue
-                    err[k] = np.sqrt(sum(tf6.binned(ev[ch]["o"], (F[ch][1] * F[ch][0] / c[k]
-                                                                    - F0[ch][1] * F0[ch][0] / c0[k]) * sel[ch], spec)[1][k] ** 2
-                                         for ch in ev))
-                dK[scen] = err
-            for k, (b1, b2) in enumerate(tf6.cells(spec)):
-                rows.append([dname, k, *b1, *(b2 if b2 else ("", "")),
-                             *[x for s in factors for x in (K[s][k], Ke[s][k], dK[s][k])]])
-            res[(pcut, dname)] = (K, Ke, dK)
-        path = os.path.join(out, f"kfactors_{tf6.ENERGY}TeV_pstar{pcut:.0f}_widths.csv")
-        with open(path, "w") as f:
-            f.write(f"# extended stage 4, {run}: K = 1 + Delta/C per width scenario (offline on {cfg['src']}'s design; "
-                    f"exact colour split), m_t = {m:g}, Gamma_LO = {Widths.lo_scaled(m)}, p* < {pcut:.0f}\n")
-            f.write("distribution,bin,x1_lo,x1_hi,x2_lo,x2_hi," +
-                    ",".join(f"K[{s}],K_err[{s}],dK_vs_LO_err[{s}]" for s in factors) + "\n")
-            for r_ in rows:
-                f.write(",".join(f"{x:.8g}" if isinstance(x, float) else str(x) for x in r_) + "\n")
-        log(f"{os.path.relpath(path, HERE)}")
-        # validation against run 7/8
         p7, rows7 = run7_csv(run, pcut)
         if p7 and "run7 tables" in factors:
             pulls, cdev = [], []
