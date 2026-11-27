@@ -2,12 +2,13 @@
 # All extended stage-2 samples of one energy on the MSU HPCC: per mass a setup job, then its two samples.
 # Usage (from toponium_study_ext/extended, on a dev node):  bash hpcc/submit.sh 13TeV   |   bash hpcc/submit.sh 8TeV
 #        QOS=scavenger bash hpcc/submit.sh 13TeV       the sample jobs in the scavenger QOS (preemptible, requeued)
-#        CONSTRAINT=amd24 ...                          all jobs on nodes with that feature (uv Python built there)
+#        CONSTRAINT=amd24 ...                          all jobs on nodes with that feature (as run 7: SIGILL elsewhere)
 #        SKIP_SETUP=1 ...                              set-ups already done
 set -e
 SCAN=${1:-13TeV}
 cd /mnt/home/filippo3/MG5_aMC_v2_9_27/toponium_study_ext/extended
-module load LHAPDF/6.5.4-GCC-12.3.0
+# no module load here: only uv runs on the submitting node (the jobs load LHAPDF on their compute node;
+# 2026-11-27 the dev nodes had lost /opt/software-current, the compute nodes had it)
 source ~/.local/bin/env
 export UV_PYTHON_PREFERENCE=only-managed
 PY="uv run --with six python -W ignore 2_samples.py"
