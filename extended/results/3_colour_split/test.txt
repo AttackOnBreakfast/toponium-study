@@ -1,0 +1,9 @@
+beta 0.02 cos 0.0: decay-averaged f1 = 0.28571, 2/(7 + 9 b^2 c^2) = 0.28571, ratio 0.99997;  max |ANS*IDEN - MTOT|/ANS 0.0e+00
+beta 0.02 cos 0.5: decay-averaged f1 = 0.28567, 2/(7 + 9 b^2 c^2) = 0.28568, ratio 0.99998;  max |ANS*IDEN - MTOT|/ANS 0.0e+00
+beta 0.02 cos 0.9: decay-averaged f1 = 0.28559, 2/(7 + 9 b^2 c^2) = 0.28560, ratio 0.99998;  max |ANS*IDEN - MTOT|/ANS 0.0e+00
+beta 0.20 cos 0.0: decay-averaged f1 = 0.28571, 2/(7 + 9 b^2 c^2) = 0.28571, ratio 0.99998;  max |ANS*IDEN - MTOT|/ANS 0.0e+00
+beta 0.20 cos 0.5: decay-averaged f1 = 0.28208, 2/(7 + 9 b^2 c^2) = 0.28209, ratio 0.99999;  max |ANS*IDEN - MTOT|/ANS 0.0e+00
+beta 0.20 cos 0.9: decay-averaged f1 = 0.27428, 2/(7 + 9 b^2 c^2) = 0.27429, ratio 0.99998;  max |ANS*IDEN - MTOT|/ANS 0.0e+00
+beta 0.50 cos 0.0: decay-averaged f1 = 0.28571, 2/(7 + 9 b^2 c^2) = 0.28571, ratio 0.99999;  max |ANS*IDEN - MTOT|/ANS 0.0e+00
+beta 0.50 cos 0.5: decay-averaged f1 = 0.26447, 2/(7 + 9 b^2 c^2) = 0.26446, ratio 1.00002;  max |ANS*IDEN - MTOT|/ANS 0.0e+00
+beta 0.50 cos 0.9: decay-averaged f1 = 0.22670, 2/(7 + 9 b^2 c^2) = 0.22669, ratio 1.00001;  max |ANS*IDEN - MTOT|/ANS 0.0e+00
