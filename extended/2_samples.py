@@ -64,6 +64,23 @@ def samples():
     return [(tf6.window_name(ch, None, s), ch, s) for ch, _, s in tf6.CFG["window_runs"]]
 
 
+def mg_output(d, process):
+    """6_tfactors.mg_output with a script name unique to this run and process: two set-up jobs running at once (the
+    13 and 8 TeV chains) used the same output/_TT7_S_gg.mg5 and removed it under each other (2026-11-27)."""
+
+    os.makedirs(os.path.dirname(d), exist_ok=True)
+    script = os.path.join(tf6.OUTPUT, f"_{tf6.RUN}_{os.path.basename(d)}_{os.getpid()}.mg5")
+    open(script, "w").write(f"set automatic_html_opening False\nimport model sm\n{process}\n"
+                            f"output {d} --hel_recycling=False\n")
+    try:
+        subprocess.run([sys.executable, "-W", "ignore", os.path.join(tf6.MG_ROOT, "bin", "mg5_aMC"), script],
+                       cwd=tf6.MG_ROOT, check=True, env=tf6.mg_env())
+    finally:
+        if os.path.exists(script):
+            os.remove(script)
+    assert os.path.exists(os.path.join(d, "Cards", "run_card.dat")), f"{d}: MadGraph output incomplete"
+
+
 def setup():
     """The two SM window outputs (TT7_S_gg, TT7_S_qq) of 6_tfactors.setup_window, without the topo (T) ones."""
 
@@ -73,7 +90,7 @@ def setup():
     for ch in ("gg", "qq"):
         d = tf6.window_dir("S", ch)
         if not os.path.isdir(d):
-            tf6.mg_output(d, tf6.CFG[f"process_{ch}"])
+            mg_output(d, tf6.CFG[f"process_{ch}"])
         sub = os.path.join(d, "SubProcesses")
         print(f"S_{ch}: {tf6.patch_window(sub)}")
         if ch == "qq":
