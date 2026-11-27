@@ -62,12 +62,25 @@ A2 = {"singlet": 155.84, "octet": 155.84 + (np.pi ** 4 - 12 * np.pi ** 2) * C_A 
 BETA0 = 11.0 - 2.0 * N_F / 3.0
 
 
+def study_file(*rel):
+    """A file of the study's results, from this worktree or, on the cluster (where only the code was copied to
+    toponium_study_ext), from the sibling checkout ../toponium_study. None if neither has it."""
+
+    for base in (STUDY, os.path.join(os.path.dirname(STUDY), "toponium_study")):
+        path = os.path.join(base, *rel)
+        if os.path.exists(path):
+            return path
+    return None
+
+
 def load_stage(name):
     """Import a stage script of the study (e.g. '6_tfactors') as a module, read only."""
 
     spec = importlib.util.spec_from_file_location(name.replace("-", "_"), os.path.join(STUDY, f"{name}.py"))
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
+    if hasattr(mod, "ALPHAS_FILE") and not os.path.exists(mod.ALPHAS_FILE):     # cluster copy without results/
+        mod.ALPHAS_FILE = study_file("results", "6_tfactors", "alphas_ct25nnlo.dat") or mod.ALPHAS_FILE
     return mod
 
 
