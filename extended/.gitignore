@@ -1,0 +1,4 @@
+# regenerable factor tables of the estimate and of later stages
+results/**/tables/
+results/**/*_p80.dat
+results/**/_cache*

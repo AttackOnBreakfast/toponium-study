@@ -1,0 +1,39 @@
+(a) l = 0 against toponium.LSSolver: full JKT (alpha_s(mZ) = 0.12), m_t = 172.5, Gamma_t = 1.475, n = 48
+  max |R_new / (G/G0)_toponium - 1|                               1.56e-15  (target 1e-12) ok
+  energy shift 5.678382 GeV (toponium: 5.678382)
+(b) octet Coulomb against the exact solution, alpha = 0.14688, n = 48 and 96
+  n = 48: max |R / R_exact - 1|                                   2.68e-06  (target 1e-05) ok
+  n = 96: max |R / R_exact - 1|                                   2.09e-07  (target 1e-06) ok
+(c) free spectral density [NPRR A.23], m_t = 173, Gamma = 1.49
+  max |Im G0(0)_nodes / closed form - 1|                          7.22e-10  (target 1e-09) ok
+(d) width identity [NPRR A.22] and (e) closed form [NPRR A.32], E in [-30, +5] GeV, n = 96
+    A.22 compares the direct Int Im G~ (UV tail ~ ln p/p^2: a systematic ~2.6e-5 that does not fall with n,
+    n = 96 and 192 alike) with Gamma Int |G~|^2 (UV ~ 1/p^4); A.32 compares the latter with the closed form
+  Coulomb singlet, alpha = 0.15: A.22  max |-Im G(0) / Gamma Int|G~|^2 - 1|  2.59e-05  (target 5e-05) ok
+  Coulomb singlet, alpha = 0.15: A.32  max |Gamma Int|G~|^2 / closed form - 1|  5.65e-06  (target 1e-05) ok
+  Coulomb octet, alpha = 0.15: A.22  max |-Im G(0) / Gamma Int|G~|^2 - 1|  6.06e-06  (target 5e-05) ok
+  Coulomb octet, alpha = 0.15: A.32  max |Gamma Int|G~|^2 / closed form - 1|  9.38e-08  (target 1e-05) ok
+  full JKT singlet: A.22                                          1.01e-05  (target 5e-05) ok
+  full JKT singlet, running width Gamma(E,p): A.22 with Int Gamma(E,p)|G~|^2  1.24e-05  (target 5e-05) ok
+(f) Born series against the expansion of the closed form (tree Coulomb, alpha = 0.15, Gamma = 1.49, n = 96)
+  order alpha^1: max |Im Int G0 r_1 / Im G^(1) - 1|               9.53e-05  (target 1e-04) ok
+  order alpha^2: max |Im Int G0 r_2 / Im G^(2) - 1|               1.47e-07  (target 1e-06) ok
+(g) hydrogen (Coulomb singlet, alpha = 0.15, width 0): residues at E_n, contour of radius 0.3 (E_n - E_n+1)
+  gamma = C_F alpha m/2 = 17.3000 GeV, E_1 = -1.73000 GeV
+  1S: residue of G_l(0;E) / exact - 1                             4.94e-07  (target 5e-04) ok
+  1S: residue shape against Podolsky-Pauling (max dev / max)      1.77e-06  (target 1e-04) ok
+  1S: norm Int|Res F|^2 / Res G(0) - 1                            2.28e-07  (target 5e-04) ok
+  2S: residue of G_l(0;E) / exact - 1                             2.93e-06  (target 5e-04) ok
+  2S: residue shape against Podolsky-Pauling (max dev / max)      1.63e-05  (target 1e-04) ok
+  2S: norm Int|Res F|^2 / Res G(0) - 1                            1.55e-06  (target 5e-04) ok
+  3S: residue of G_l(0;E) / exact - 1                             6.34e-05  (target 5e-04) ok
+  3S: residue shape against Podolsky-Pauling (max dev / max)      2.01e-05  (target 1e-04) ok
+  3S: norm Int|Res F|^2 / Res G(0) - 1                            5.93e-05  (target 5e-04) ok
+  2P: residue of G_l(0;E) / exact - 1                             8.93e-05  (target 5e-04) ok
+  2P: residue shape against Podolsky-Pauling (max dev / max)      1.15e-05  (target 1e-04) ok
+  2P: norm Int|Res F|^2 / Res G(0) - 1                            5.92e-06  (target 5e-04) ok
+  3P: residue of G_l(0;E) / exact - 1                             1.38e-04  (target 5e-04) ok
+  3P: residue shape against Podolsky-Pauling (max dev / max)      3.02e-05  (target 1e-04) ok
+  3P: norm Int|Res F|^2 / Res G(0) - 1                            3.40e-05  (target 5e-04) ok
+
+27/27 checks passed (86 s)
