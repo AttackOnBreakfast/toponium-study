@@ -1,0 +1,76 @@
+SM_win_gg_s14504: 1000000 events, sigma 0.040971 pb
+SM_win_qq_s14524: 1000000 events, sigma 0.019506 pb
+C = run8_mt172p50_8TeV SM_full: 10000000 events in 10 files, sigma 6.2295 pb
+non-Coulomb log model: E_1 = -2.7923 GeV (jkt_a2, Gamma = 0), ln beta(E_1) = -2.0002
+results/6_potential/ext_mt172p50_8TeV/kprime_8TeV_pstar100.csv
+results/6_potential/ext_mt172p50_8TeV/kprime_8TeV_pstar50.csv
+  m_ttbar_345-1600 bin 345-400 (p* < 100): K'(central) = 1.00218 +- 0.00002
+    a2 effects: singlet (a2 in the singlet vs stage 5) +15.92%;  octet (central vs + octet frozen25) +0.74%;  octet model Coulomb(25) -> frozen25 +14.75%
+    stage 5 (no a2, octet Coulomb(25))         K' = 1.00163  dK' -0.00055 +- 0.00000  dDelta/Delta -25.37%
+    a2 in the singlet                          K' = 1.00189  dK' -0.00029 +- 0.00000  dDelta/Delta -13.49%
+    + octet frozen25 (one loop)                K' = 1.00217  dK' -0.00002 +- 0.00000  dDelta/Delta  -0.73%
+    central, mu = m_t/2                        K' = 1.00050  dK' -0.00168 +- 0.00000  dDelta/Delta -77.19%
+    central, mu = 2 m_t                        K' = 1.00350  dK' +0.00132 +- 0.00000  dDelta/Delta +60.40%
+    kappa = 1/2                                K' = 1.00229  dK' +0.00011 +- 0.00000  dDelta/Delta  +4.95%
+    kappa = 2                                  K' = 1.00206  dK' -0.00013 +- 0.00000  dDelta/Delta  -5.75%
+    IR switch at 2.5 GeV                       K' = 1.00218  dK' -0.00000 +- 0.00000  dDelta/Delta  -0.08%
+    IR switch at 10 GeV                        K' = 1.00219  dK' +0.00000 +- 0.00000  dDelta/Delta  +0.17%
+    IR form: frozen below 2.5 GeV              K' = 1.00218  dK' +0.00000 +- 0.00000  dDelta/Delta  +0.12%
+    IR form: frozen below 5 GeV                K' = 1.00217  dK' -0.00001 +- 0.00000  dDelta/Delta  -0.40%
+    octet frozen below 10 GeV                  K' = 1.00195  dK' -0.00023 +- 0.00000  dDelta/Delta -10.59%
+    octet frozen below 50 GeV                  K' = 1.00245  dK' +0.00027 +- 0.00000  dDelta/Delta +12.47%
+    collaborator's potentials (JKT-CT25)       K' = 1.00184  dK' -0.00034 +- 0.00000  dDelta/Delta -15.79%
+      + NLO width in G (his set-up)            K' = 1.00233  dK' +0.00014 +- 0.00000  dDelta/Delta  +6.64%
+    non-Coulomb constant, s(mu_B/2) = 5.3%     K' = 1.00317  dK' +0.00099 +- 0.00000  dDelta/Delta +45.47%
+    non-Coulomb log, s(mu_B/2) = 5.3%          K' = 1.00324  dK' +0.00106 +- 0.00000  dDelta/Delta +48.51%
+    non-Coulomb constant, s(mu_B) = 10.8%      K' = 1.00420  dK' +0.00202 +- 0.00000  dDelta/Delta +92.66%
+    non-Coulomb log, s(mu_B) = 10.8%           K' = 1.00434  dK' +0.00216 +- 0.00000  dDelta/Delta +98.86%
+    non-Coulomb constant, s(2mu_B) = 11.2%     K' = 1.00428  dK' +0.00210 +- 0.00000  dDelta/Delta +96.09%
+    non-Coulomb log, s(2mu_B) = 11.2%          K' = 1.00442  dK' +0.00224 +- 0.00000  dDelta/Delta +102.52%
+  pT_top_0-500 bin 0-60 (p* < 100): K'(central) = 1.02494 +- 0.00007
+    a2 effects: singlet (a2 in the singlet vs stage 5) +7.11%;  octet (central vs + octet frozen25) +0.09%;  octet model Coulomb(25) -> frozen25 +1.65%
+    stage 5 (no a2, octet Coulomb(25))         K' = 1.02288  dK' -0.00205 +- 0.00001  dDelta/Delta  -8.23%
+    a2 in the singlet                          K' = 1.02451  dK' -0.00043 +- 0.00000  dDelta/Delta  -1.71%
+    + octet frozen25 (one loop)                K' = 1.02491  dK' -0.00002 +- 0.00000  dDelta/Delta  -0.09%
+    central, mu = m_t/2                        K' = 1.02238  dK' -0.00255 +- 0.00000  dDelta/Delta -10.24%
+    central, mu = 2 m_t                        K' = 1.02693  dK' +0.00199 +- 0.00000  dDelta/Delta  +7.99%
+    kappa = 1/2                                K' = 1.02575  dK' +0.00082 +- 0.00000  dDelta/Delta  +3.28%
+    kappa = 2                                  K' = 1.02391  dK' -0.00102 +- 0.00000  dDelta/Delta  -4.10%
+    IR switch at 2.5 GeV                       K' = 1.02476  dK' -0.00017 +- 0.00000  dDelta/Delta  -0.69%
+    IR switch at 10 GeV                        K' = 1.02523  dK' +0.00029 +- 0.00000  dDelta/Delta  +1.17%
+    IR form: frozen below 2.5 GeV              K' = 1.02544  dK' +0.00050 +- 0.00000  dDelta/Delta  +2.02%
+    IR form: frozen below 5 GeV                K' = 1.02412  dK' -0.00081 +- 0.00001  dDelta/Delta  -3.27%
+    octet frozen below 10 GeV                  K' = 1.02460  dK' -0.00033 +- 0.00000  dDelta/Delta  -1.33%
+    octet frozen below 50 GeV                  K' = 1.02532  dK' +0.00038 +- 0.00000  dDelta/Delta  +1.53%
+    collaborator's potentials (JKT-CT25)       K' = 1.02298  dK' -0.00196 +- 0.00001  dDelta/Delta  -7.84%
+      + NLO width in G (his set-up)            K' = 1.02560  dK' +0.00066 +- 0.00001  dDelta/Delta  +2.65%
+    non-Coulomb constant, s(mu_B/2) = 5.3%     K' = 1.02753  dK' +0.00260 +- 0.00000  dDelta/Delta +10.42%
+    non-Coulomb log, s(mu_B/2) = 5.3%          K' = 1.02760  dK' +0.00266 +- 0.00000  dDelta/Delta +10.68%
+    non-Coulomb constant, s(mu_B) = 10.8%      K' = 1.03023  dK' +0.00529 +- 0.00001  dDelta/Delta +21.23%
+    non-Coulomb log, s(mu_B) = 10.8%           K' = 1.03036  dK' +0.00543 +- 0.00001  dDelta/Delta +21.77%
+    non-Coulomb constant, s(2mu_B) = 11.2%     K' = 1.03043  dK' +0.00549 +- 0.00001  dDelta/Delta +22.02%
+    non-Coulomb log, s(2mu_B) = 11.2%          K' = 1.03057  dK' +0.00563 +- 0.00001  dDelta/Delta +22.57%
+  abs_y_top_0-2.5 bin 0-0.35 (p* < 100): K'(central) = 1.00641 +- 0.00004
+    a2 effects: singlet (a2 in the singlet vs stage 5) +7.13%;  octet (central vs + octet frozen25) +0.08%;  octet model Coulomb(25) -> frozen25 +1.45%
+    stage 5 (no a2, octet Coulomb(25))         K' = 1.00589  dK' -0.00052 +- 0.00000  dDelta/Delta  -8.06%
+    a2 in the singlet                          K' = 1.00631  dK' -0.00010 +- 0.00000  dDelta/Delta  -1.51%
+    + octet frozen25 (one loop)                K' = 1.00640  dK' -0.00000 +- 0.00000  dDelta/Delta  -0.08%
+    central, mu = m_t/2                        K' = 1.00575  dK' -0.00066 +- 0.00000  dDelta/Delta -10.36%
+    central, mu = 2 m_t                        K' = 1.00693  dK' +0.00052 +- 0.00000  dDelta/Delta  +8.13%
+    kappa = 1/2                                K' = 1.00662  dK' +0.00021 +- 0.00000  dDelta/Delta  +3.29%
+    kappa = 2                                  K' = 1.00614  dK' -0.00027 +- 0.00000  dDelta/Delta  -4.14%
+    IR switch at 2.5 GeV                       K' = 1.00636  dK' -0.00005 +- 0.00000  dDelta/Delta  -0.70%
+    IR switch at 10 GeV                        K' = 1.00649  dK' +0.00008 +- 0.00000  dDelta/Delta  +1.19%
+    IR form: frozen below 2.5 GeV              K' = 1.00654  dK' +0.00013 +- 0.00000  dDelta/Delta  +2.06%
+    IR form: frozen below 5 GeV                K' = 1.00620  dK' -0.00021 +- 0.00000  dDelta/Delta  -3.31%
+    octet frozen below 10 GeV                  K' = 1.00634  dK' -0.00007 +- 0.00000  dDelta/Delta  -1.15%
+    octet frozen below 50 GeV                  K' = 1.00649  dK' +0.00008 +- 0.00000  dDelta/Delta  +1.32%
+    collaborator's potentials (JKT-CT25)       K' = 1.00590  dK' -0.00051 +- 0.00000  dDelta/Delta  -7.88%
+      + NLO width in G (his set-up)            K' = 1.00657  dK' +0.00016 +- 0.00000  dDelta/Delta  +2.54%
+    non-Coulomb constant, s(mu_B/2) = 5.3%     K' = 1.00708  dK' +0.00067 +- 0.00000  dDelta/Delta +10.45%
+    non-Coulomb log, s(mu_B/2) = 5.3%          K' = 1.00710  dK' +0.00069 +- 0.00000  dDelta/Delta +10.71%
+    non-Coulomb constant, s(mu_B) = 10.8%      K' = 1.00777  dK' +0.00136 +- 0.00000  dDelta/Delta +21.29%
+    non-Coulomb log, s(mu_B) = 10.8%           K' = 1.00781  dK' +0.00140 +- 0.00000  dDelta/Delta +21.82%
+    non-Coulomb constant, s(2mu_B) = 11.2%     K' = 1.00782  dK' +0.00142 +- 0.00000  dDelta/Delta +22.08%
+    non-Coulomb log, s(2mu_B) = 11.2%          K' = 1.00786  dK' +0.00145 +- 0.00000  dDelta/Delta +22.63%
+(255 s)

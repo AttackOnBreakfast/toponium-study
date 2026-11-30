@@ -173,6 +173,12 @@ def load_run(run, log=print):
     return dict(run=run, cfg=cfg, m=m, src=src, ev=ev, C=C, oC=oC)
 
 
+def col(label):
+    """A scenario label as a CSV column name (labels may contain commas)."""
+
+    return label.replace(",", ";")
+
+
 def K_tables(R, factors, ref, out, stem, head, log=print, suffix=""):
     """factors: {scenario: ({ch: (Delta factor per event, event weight)}, C weights)} -> per p* cut a CSV
     out/<stem>_pstar<cut><suffix>.csv with K, its MC error and the MC error of K - K[ref] (same events) per bin.
@@ -208,7 +214,8 @@ def K_tables(R, factors, ref, out, stem, head, log=print, suffix=""):
         with open(path, "w") as f:
             f.write(head.replace("PCUT", f"{pcut:.0f}"))
             f.write("distribution,bin,x1_lo,x1_hi,x2_lo,x2_hi," +
-                    ",".join(f"K[{s}],K_err[{s}],dK_vs_{ref.replace(' ', '_')}_err[{s}]" for s in factors) + "\n")
+                    ",".join(f"K[{col(s)}],K_err[{col(s)}],dK_vs_{col(ref).replace(' ', '_')}_err[{col(s)}]"
+                             for s in factors) + "\n")
             for r_ in rows:
                 f.write(",".join(f"{x:.8g}" if isinstance(x, float) else str(x) for x in r_) + "\n")
         log(f"{os.path.relpath(path, HERE)}")

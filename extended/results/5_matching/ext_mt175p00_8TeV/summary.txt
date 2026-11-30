@@ -1,0 +1,45 @@
+SM_win_gg_s14904: 1000000 events, sigma 0.038317 pb
+SM_win_qq_s14924: 1000000 events, sigma 0.01848 pb
+C = run8_mt175p00_8TeV SM_full: 10000000 events in 10 files, sigma 5.7985 pb
+results/5_matching/ext_mt175p00_8TeV/kprime_8TeV_pstar100.csv
+results/5_matching/ext_mt175p00_8TeV/kprime_8TeV_pstar50.csv
+  m_ttbar_345-1600 bin 345-400 (p* < 100):
+    LO excess                              K' = 1.03914 +- 0.00009
+    NNLO baseline mu=0.5m_t                K' = 1.01890 +- 0.00007
+    NNLO baseline mu=1m_t                  K' = 1.02154 +- 0.00007
+    NNLO baseline mu=2m_t                  K' = 1.02360 +- 0.00007
+    NNLO own mu=1m_t                       K' = 1.02122 +- 0.00007
+    NLO baseline mu=0.5m_t                 K' = 1.03301 +- 0.00008
+    NLO baseline mu=1m_t                   K' = 1.03359 +- 0.00008
+    NLO baseline mu=2m_t                   K' = 1.03407 +- 0.00008
+    NLO own mu=1m_t                        K' = 1.03576 +- 0.00008
+    LO excess, NLO width in G              K' = 1.04250 +- 0.00010
+    NNLO baseline mu=1m_t, NLO width in G  K' = 1.02432 +- 0.00008
+    NLO baseline mu=1m_t, NLO width in G   K' = 1.03685 +- 0.00009
+  pT_top_0-500 bin 0-60 (p* < 100):
+    LO excess                              K' = 1.04026 +- 0.00008
+    NNLO baseline mu=0.5m_t                K' = 1.02050 +- 0.00006
+    NNLO baseline mu=1m_t                  K' = 1.02306 +- 0.00007
+    NNLO baseline mu=2m_t                  K' = 1.02506 +- 0.00007
+    NNLO own mu=1m_t                       K' = 1.02278 +- 0.00007
+    NLO baseline mu=0.5m_t                 K' = 1.03421 +- 0.00008
+    NLO baseline mu=1m_t                   K' = 1.03478 +- 0.00008
+    NLO baseline mu=2m_t                   K' = 1.03526 +- 0.00008
+    NLO own mu=1m_t                        K' = 1.03693 +- 0.00008
+    LO excess, NLO width in G              K' = 1.04342 +- 0.00009
+    NNLO baseline mu=1m_t, NLO width in G  K' = 1.02569 +- 0.00008
+    NLO baseline mu=1m_t, NLO width in G   K' = 1.03785 +- 0.00009
+  abs_y_top_0-2.5 bin 0-0.35 (p* < 100):
+    LO excess                              K' = 1.01029 +- 0.00004
+    NNLO baseline mu=0.5m_t                K' = 1.00508 +- 0.00003
+    NNLO baseline mu=1m_t                  K' = 1.00573 +- 0.00003
+    NNLO baseline mu=2m_t                  K' = 1.00623 +- 0.00003
+    NNLO own mu=1m_t                       K' = 1.00565 +- 0.00003
+    NLO baseline mu=0.5m_t                 K' = 1.00853 +- 0.00004
+    NLO baseline mu=1m_t                   K' = 1.00869 +- 0.00004
+    NLO baseline mu=2m_t                   K' = 1.00883 +- 0.00004
+    NLO own mu=1m_t                        K' = 1.00916 +- 0.00004
+    LO excess, NLO width in G              K' = 1.01107 +- 0.00004
+    NNLO baseline mu=1m_t, NLO width in G  K' = 1.00637 +- 0.00004
+    NLO baseline mu=1m_t, NLO width in G   K' = 1.00945 +- 0.00004
+(97 s)

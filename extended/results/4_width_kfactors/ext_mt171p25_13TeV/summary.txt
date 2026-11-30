@@ -1,0 +1,12 @@
+SM_win_gg_s12304: 1000000 events, sigma 0.12704 pb
+SM_win_qq_s12324: 1000000 events, sigma 0.040436 pb
+C = run7_mt171p25_13TeV SM_full: 10000000 events in 10 files, sigma 21.097 pb
+results/4_width_kfactors/ext_mt171p25_13TeV/kfactors_13TeV_pstar100_widths.csv
+results/4_width_kfactors/ext_mt171p25_13TeV/kfactors_13TeV_pstar50_widths.csv
+  validation p* < 100 against ../toponium_study/results/6_tfactors/run7_mt171p25_13TeV/kfactors_13TeV_W322.5-346.5_pstar100_octet-coulomb_as25.csv: C identical to 2.8e-08; K(offline, run 7 tables) - K(run 7) over 60 bins: mean pull +0.34, rms 0.84, max |pull| 2.27
+  validation p* < 50 against ../toponium_study/results/6_tfactors/run7_mt171p25_13TeV/kfactors_13TeV_W322.5-346.5_pstar50_octet-coulomb_as25.csv: C identical to 2.8e-08; K(offline, run 7 tables) - K(run 7) over 53 bins: mean pull +0.15, rms 0.83, max |pull| 2.07
+  m_ttbar_250-3500 bin 250-400 (p* < 100): run7 tables 1.04052 (-0.00000 +- 0.00000);  LO(m_t) 1.04052;  fixed G 1.04143 (+0.00091 +- 0.00000);  fixed all 1.04065 (+0.00013 +- 0.00000);  NLO(m_t) 1.04363 (+0.00311 +- 0.00001);  NLO all 1.04093 (+0.00041 +- 0.00001);  running 1.04375 (+0.00323 +- 0.00001);  running all 1.04425 (+0.00373 +- 0.00001)
+  m_ttbar_325-2000 bin 325-400 (p* < 100): run7 tables 1.04047 (-0.00000 +- 0.00000);  LO(m_t) 1.04047;  fixed G 1.04138 (+0.00091 +- 0.00000);  fixed all 1.04060 (+0.00013 +- 0.00000);  NLO(m_t) 1.04359 (+0.00312 +- 0.00001);  NLO all 1.04088 (+0.00042 +- 0.00001);  running 1.04370 (+0.00323 +- 0.00001);  running all 1.04421 (+0.00374 +- 0.00001)
+  abs_y_ttbar_0-2.5 bin 0-0.25 (p* < 100): run7 tables 1.00828 (-0.00000 +- 0.00000);  LO(m_t) 1.00828;  fixed G 1.00846 (+0.00019 +- 0.00000);  fixed all 1.00831 (+0.00003 +- 0.00000);  NLO(m_t) 1.00891 (+0.00063 +- 0.00001);  NLO all 1.00839 (+0.00011 +- 0.00000);  running 1.00893 (+0.00065 +- 0.00000);  running all 1.00904 (+0.00076 +- 0.00000)
+  HT_ttbar_0-2000 bin 0-90 (p* < 100): run7 tables 1.06575 (-0.00000 +- 0.00000);  LO(m_t) 1.06575;  fixed G 1.06729 (+0.00154 +- 0.00001);  fixed all 1.06607 (+0.00031 +- 0.00000);  NLO(m_t) 1.07099 (+0.00524 +- 0.00002);  NLO all 1.06677 (+0.00101 +- 0.00001);  running 1.07114 (+0.00538 +- 0.00001);  running all 1.07203 (+0.00627 +- 0.00001)
+(236 s)

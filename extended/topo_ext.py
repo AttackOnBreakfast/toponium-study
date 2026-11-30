@@ -19,7 +19,7 @@ CONTENTS
   Potential       V(k^2) with the integrals the kernel needs, for any partial wave:
                     LogCoulomb   V = -(B0 + B1 ln k^2)/k^2 in closed form (Coulomb; fixed-order pieces V1, V2)
                     Potential.jkt(...)           JKT (13)-(15), (19)-(20), optional two-loop constant a2
-                    Potential.octet_frozen(...)  colour octet, alpha frozen below Q0
+                    Potential.frozen(...)        either colour, alpha frozen below Q0 (octet model; singlet IR)
   LSSolver        JKT (16)-(18), (21)-(23) for partial wave l = 0, 1, any width model; the operator of (21)
                   is exposed, so the Born series uses the same matrices
   BornSeries      R = 1 + r1 + r2 + ..., |R|^2 = 1 + T1 + T2 + ...      (fixed-order content of the factor)
@@ -60,6 +60,7 @@ COLOUR = {"singlet": C_F, "octet": C_F - C_A / 2}  # -D_R of [BCFMS] Eq. 2: +4/3
 A1 = 31.0 / 9.0 * C_A - 20.0 / 9.0 * T_F * N_F    # one-loop constant, JKT (13) = 31/3 - 10 nF/9
 A2 = {"singlet": 155.84, "octet": 155.84 + (np.pi ** 4 - 12 * np.pi ** 2) * C_A ** 2}   # [BCY] 2.4; [KPSSS]
 BETA0 = 11.0 - 2.0 * N_F / 3.0
+BETA1 = 102.0 - 38.0 * N_F / 3.0
 
 
 def study_file(*rel):
@@ -188,42 +189,66 @@ class Potential:
 
     # ------------------------------------------------------------------ the potentials used
     @staticmethod
-    def V_pert(Q2, alpha, colour="singlet", a2=False, nF=N_F):
+    def V_pert(Q2, alpha, colour="singlet", a2=False, nF=N_F, kappa=1.0, Q2_alpha=None):
         """JKT (13) with the two-loop constant optional, x = alpha(Q^2)/4pi:
             V(Q^2) = -4 pi C alpha/Q^2 [1 + a1 x + a2 x^2],  a1 = 31/3 - 10 nF/9,  a2 = 155.84 (singlet [BCY]),
-            a2^8 = a2 + (pi^4 - 12 pi^2) C_A^2 = -33.39 (octet [KPSSS]);  C = 4/3 (singlet), -1/6 (octet)."""
+            a2^8 = a2 + (pi^4 - 12 pi^2) C_A^2 = -33.39 (octet [KPSSS]);  C = 4/3 (singlet), -1/6 (octet).
+        Scale kappa [BKS hep-ph/0501289 Eq. 4]: x = alpha(kappa^2 Q_a^2)/4pi, L = ln kappa^2, bracket
+            1 + (a1 + b0 L) x + [a2 + (2 a1 b0 + b1) L + b0^2 L^2] x^2      (the x^2 terms only with a2),
+        which leaves V unchanged through the order kept. Q2_alpha: the scale of the coupling at kappa = 1 if it is not
+        Q^2 (frozen coupling: max(Q^2, Q0^2)). alpha: a function of Q^2 or a number (then kappa must be 1)."""
 
-        a = alpha(Q2) if callable(alpha) else alpha
+        Qa = Q2 if Q2_alpha is None else Q2_alpha
+        if callable(alpha):
+            a = alpha(kappa * kappa * Qa)
+        else:
+            assert kappa == 1.0, "a fixed coupling has no scale"
+            a = alpha
         x = a / (4 * np.pi)
-        br = 1 + A1 * x + (A2[colour] * x * x if a2 else 0.0)
+        L = np.log(kappa * kappa)
+        br = 1 + (A1 + BETA0 * L) * x
+        if a2:
+            br = br + (A2[colour] + (2 * A1 * BETA0 + BETA1) * L + BETA0 ** 2 * L * L) * x * x
         return -4 * np.pi * COLOUR[colour] * a / Q2 * br
 
     @classmethod
-    def jkt(cls, alpha_mz=0.12, alpha_fn=None, a2=False, q_cut=0.05, Lambda_R=0.4, p_match=5.0, nF=N_F):
+    def jkt(cls, alpha_mz=0.12, alpha_fn=None, a2=False, q_cut=0.05, Lambda_R=0.4, p_match=5.0, nF=N_F, kappa=1.0):
         """The JKT singlet potential (13)-(15), cut at q_cut (19), d3 term as energy shift (20), as
         toponium.JKTPotential; a2=True adds the two-loop constant inside the bracket of (13), which also moves the
-        continuity constant C of (15) and the shift of (20). alpha(Q^2): JKT (14) at alpha_mz, or alpha_fn."""
+        continuity constant C of (15) and the shift of (20). alpha(Q^2): JKT (14) at alpha_mz, or alpha_fn.
+        p_match: where (13) gives way to the Richardson form (15) (JKT: 5 GeV); kappa: scale of the coupling in (13)
+        (V_pert)."""
 
         Lam = JKTPotential.lambda_msbar_2loop(alpha_mz, nF=nF)
         alpha = alpha_fn or (lambda Q2: JKTPotential.alpha_2loop(Q2, Lam, nF))
-        Vp = lambda Q2: cls.V_pert(Q2, alpha, "singlet", a2)
+        Vp = lambda Q2: cls.V_pert(Q2, alpha, "singlet", a2, kappa=kappa)
         Q2m = p_match ** 2
         C = Vp(np.array(Q2m)) * Q2m / (-JKTPotential.KAPPA) - 1 / np.log1p(Q2m / Lambda_R ** 2)
         Vj = lambda p2: np.where(np.asarray(p2) >= Q2m, Vp(np.maximum(p2, Q2m)),
                                  JKTPotential.V_ir(np.minimum(p2, Q2m), Lambda_R, C))
         Vc = lambda p2: JKTPotential.V_cut(Vj, p2, q_cut)
         shift = JKTPotential.energy_shift(Vc, q_cut, (q_cut, p_match))
-        pot = cls(Vc, shift, (q_cut, p_match), f"JKT alpha_mZ={alpha_mz}" + (" +a2" if a2 else ""))
+        pot = cls(Vc, shift, (q_cut, p_match), f"JKT alpha_mZ={alpha_mz}" + (" +a2" if a2 else "")
+                  + (f" p_match={p_match:g}" if p_match != 5.0 else "") + (f" kappa={kappa:g}" if kappa != 1.0 else ""))
         pot.C, pot.Lam = C, Lam
         return pot
 
     @classmethod
-    def octet_frozen(cls, alpha_fn, Q0, a2=False):
-        """Colour octet, alpha = alpha_fn(max(k^2, Q0^2)) in JKT (13) with C = -1/6 (toponium.JKTPotential.octet_frozen);
-        exactly Coulomb below Q0; no cut, no shift."""
+    def frozen(cls, alpha_fn, Q0, colour="octet", a2=False, kappa=1.0):
+        """JKT (13) for either colour with the coupling frozen below Q0, alpha = alpha_fn(kappa^2 max(k^2, Q0^2)):
+        exactly Coulomb below Q0 (the bracket then constant), no confining piece, no cut, no shift. The octet model
+        (Q0 = 10, 25, 50 GeV), and for the singlet the infrared alternative to the Richardson completion."""
 
-        V = lambda k2: cls.V_pert(np.asarray(k2, dtype=float), alpha_fn(np.maximum(k2, Q0 ** 2)), "octet", a2)
-        return cls(V, 0.0, (Q0,), f"octet frozen below {Q0:g} GeV" + (" +a2" if a2 else ""), ir_coulomb=True)
+        V = lambda k2: cls.V_pert(np.asarray(k2, dtype=float), alpha_fn, colour, a2, kappa=kappa,
+                                  Q2_alpha=np.maximum(k2, Q0 ** 2))
+        return cls(V, 0.0, (Q0,), f"{colour} frozen below {Q0:g} GeV" + (" +a2" if a2 else "")
+                   + (f" kappa={kappa:g}" if kappa != 1.0 else ""), ir_coulomb=True)
+
+    @classmethod
+    def octet_frozen(cls, alpha_fn, Q0, a2=False):
+        """Colour octet, alpha = alpha_fn(max(k^2, Q0^2)) in JKT (13) with C = -1/6 (toponium.JKTPotential.octet_frozen)."""
+
+        return cls.frozen(alpha_fn, Q0, "octet", a2)
 
 
 class LogCoulomb(Potential):

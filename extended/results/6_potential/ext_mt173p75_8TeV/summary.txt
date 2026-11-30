@@ -1,0 +1,46 @@
+SM_win_gg_s14704: 1000000 events, sigma 0.039618 pb
+SM_win_qq_s14724: 1000000 events, sigma 0.018984 pb
+C = run8_mt173p75_8TeV SM_full: 10000000 events in 10 files, sigma 6.0096 pb
+non-Coulomb log model: E_1 = -2.8055 GeV (jkt_a2, Gamma = 0), ln beta(E_1) = -1.9992
+results/6_potential/ext_mt173p75_8TeV/kprime_8TeV_pstar100.csv
+results/6_potential/ext_mt173p75_8TeV/kprime_8TeV_pstar50.csv
+  m_ttbar_345-1600 bin 345-400 (p* < 100): K'(central) = 1.01223 +- 0.00004
+    a2 effects: singlet (a2 in the singlet vs stage 5) +3.73%;  octet (central vs + octet frozen25) +0.17%;  octet model Coulomb(25) -> frozen25 +2.92%
+    stage 5 (no a2, octet Coulomb(25))         K' = 1.01144  dK' -0.00079 +- 0.00000  dDelta/Delta  -6.48%
+    a2 in the singlet                          K' = 1.01187  dK' -0.00037 +- 0.00000  dDelta/Delta  -2.99%
+    + octet frozen25 (one loop)                K' = 1.01221  dK' -0.00002 +- 0.00000  dDelta/Delta  -0.16%
+    central, mu = m_t/2                        K' = 1.00990  dK' -0.00234 +- 0.00000  dDelta/Delta -19.12%
+    central, mu = 2 m_t                        K' = 1.01406  dK' +0.00182 +- 0.00000  dDelta/Delta +14.91%
+    non-Coulomb constant, s(mu_B/2) = 5.3%     K' = 1.01405  dK' +0.00181 +- 0.00000  dDelta/Delta +14.81%
+    non-Coulomb log, s(mu_B/2) = 5.3%          K' = 1.01420  dK' +0.00197 +- 0.00000  dDelta/Delta +16.09%
+    non-Coulomb constant, s(mu_B) = 10.8%      K' = 1.01593  dK' +0.00369 +- 0.00001  dDelta/Delta +30.18%
+    non-Coulomb log, s(mu_B) = 10.8%           K' = 1.01624  dK' +0.00401 +- 0.00001  dDelta/Delta +32.79%
+    non-Coulomb constant, s(2mu_B) = 11.2%     K' = 1.01606  dK' +0.00383 +- 0.00001  dDelta/Delta +31.30%
+    non-Coulomb log, s(2mu_B) = 11.2%          K' = 1.01639  dK' +0.00416 +- 0.00001  dDelta/Delta +34.00%
+  pT_top_0-500 bin 0-60 (p* < 100): K'(central) = 1.02503 +- 0.00007
+    a2 effects: singlet (a2 in the singlet vs stage 5) +7.11%;  octet (central vs + octet frozen25) +0.09%;  octet model Coulomb(25) -> frozen25 +1.68%
+    stage 5 (no a2, octet Coulomb(25))         K' = 1.02296  dK' -0.00207 +- 0.00001  dDelta/Delta  -8.27%
+    a2 in the singlet                          K' = 1.02459  dK' -0.00044 +- 0.00000  dDelta/Delta  -1.74%
+    + octet frozen25 (one loop)                K' = 1.02500  dK' -0.00002 +- 0.00000  dDelta/Delta  -0.09%
+    central, mu = m_t/2                        K' = 1.02247  dK' -0.00256 +- 0.00000  dDelta/Delta -10.22%
+    central, mu = 2 m_t                        K' = 1.02702  dK' +0.00199 +- 0.00000  dDelta/Delta  +7.97%
+    non-Coulomb constant, s(mu_B/2) = 5.3%     K' = 1.02763  dK' +0.00261 +- 0.00000  dDelta/Delta +10.42%
+    non-Coulomb log, s(mu_B/2) = 5.3%          K' = 1.02770  dK' +0.00267 +- 0.00000  dDelta/Delta +10.67%
+    non-Coulomb constant, s(mu_B) = 10.8%      K' = 1.03034  dK' +0.00531 +- 0.00001  dDelta/Delta +21.23%
+    non-Coulomb log, s(mu_B) = 10.8%           K' = 1.03047  dK' +0.00544 +- 0.00001  dDelta/Delta +21.73%
+    non-Coulomb constant, s(2mu_B) = 11.2%     K' = 1.03054  dK' +0.00551 +- 0.00001  dDelta/Delta +22.02%
+    non-Coulomb log, s(2mu_B) = 11.2%          K' = 1.03067  dK' +0.00564 +- 0.00001  dDelta/Delta +22.54%
+  abs_y_top_0-2.5 bin 0-0.35 (p* < 100): K'(central) = 1.00638 +- 0.00003
+    a2 effects: singlet (a2 in the singlet vs stage 5) +7.10%;  octet (central vs + octet frozen25) +0.08%;  octet model Coulomb(25) -> frozen25 +1.48%
+    stage 5 (no a2, octet Coulomb(25))         K' = 1.00586  dK' -0.00051 +- 0.00000  dDelta/Delta  -8.06%
+    a2 in the singlet                          K' = 1.00628  dK' -0.00010 +- 0.00000  dDelta/Delta  -1.53%
+    + octet frozen25 (one loop)                K' = 1.00637  dK' -0.00000 +- 0.00000  dDelta/Delta  -0.08%
+    central, mu = m_t/2                        K' = 1.00572  dK' -0.00066 +- 0.00000  dDelta/Delta -10.28%
+    central, mu = 2 m_t                        K' = 1.00689  dK' +0.00051 +- 0.00000  dDelta/Delta  +8.07%
+    non-Coulomb constant, s(mu_B/2) = 5.3%     K' = 1.00704  dK' +0.00066 +- 0.00000  dDelta/Delta +10.42%
+    non-Coulomb log, s(mu_B/2) = 5.3%          K' = 1.00706  dK' +0.00068 +- 0.00000  dDelta/Delta +10.66%
+    non-Coulomb constant, s(mu_B) = 10.8%      K' = 1.00773  dK' +0.00135 +- 0.00000  dDelta/Delta +21.23%
+    non-Coulomb log, s(mu_B) = 10.8%           K' = 1.00776  dK' +0.00139 +- 0.00000  dDelta/Delta +21.72%
+    non-Coulomb constant, s(2mu_B) = 11.2%     K' = 1.00778  dK' +0.00140 +- 0.00000  dDelta/Delta +22.02%
+    non-Coulomb log, s(2mu_B) = 11.2%          K' = 1.00782  dK' +0.00144 +- 0.00000  dDelta/Delta +22.53%
+(190 s)

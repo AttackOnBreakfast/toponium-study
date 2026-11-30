@@ -52,4 +52,4 @@ K - 1 in m_tt 250-400 against m_t (slope over 170 -> 175 GeV):
   running all 0.05076  0.04997  0.04919  0.04843  0.04769   slope -0.00308
 
 reference: run 7 K(m_tt 250-400) = 1.0384, 1.0404, 1.0427, 1.0452, 1.0480 (per-mass samples, exact colour split)
-(129 s)
+(132 s)

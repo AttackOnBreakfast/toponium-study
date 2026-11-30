@@ -1,0 +1,11 @@
+SM_win_gg_s14504: 1000000 events, sigma 0.040971 pb
+SM_win_qq_s14524: 1000000 events, sigma 0.019506 pb
+C = run8_mt172p50_8TeV SM_full: 10000000 events in 10 files, sigma 6.2295 pb
+results/4_width_kfactors/ext_mt172p50_8TeV/kfactors_8TeV_pstar100_widths.csv
+results/4_width_kfactors/ext_mt172p50_8TeV/kfactors_8TeV_pstar50_widths.csv
+  validation p* < 100 against ../toponium_study/results/6_tfactors/run8_mt172p50_8TeV/kfactors_8TeV_W325-349_pstar100_octet-coulomb_as25.csv: C identical to 4.3e-08; K(offline, run 7 tables) - K(run 7) over 17 bins: mean pull +0.31, rms 0.82, max |pull| 1.94
+  validation p* < 50 against ../toponium_study/results/6_tfactors/run8_mt172p50_8TeV/kfactors_8TeV_W325-349_pstar50_octet-coulomb_as25.csv: C identical to 4.3e-08; K(offline, run 7 tables) - K(run 7) over 11 bins: mean pull +0.39, rms 0.78, max |pull| 1.82
+  m_ttbar_345-1600 bin 345-400 (p* < 100): run7 tables 1.01319 (-0.00000 +- 0.00000);  LO(m_t) 1.01319;  fixed G 1.01371 (+0.00051 +- 0.00000);  fixed all 1.01324 (+0.00005 +- 0.00000);  NLO(m_t) 1.01406 (+0.00087 +- 0.00000);  NLO all 1.01328 (+0.00008 +- 0.00000);  running 1.01448 (+0.00128 +- 0.00000);  running all 1.01471 (+0.00151 +- 0.00000)
+  pT_top_0-500 bin 0-60 (p* < 100): run7 tables 1.03999 (-0.00000 +- 0.00000);  LO(m_t) 1.04000;  fixed G 1.04186 (+0.00187 +- 0.00001);  fixed all 1.04032 (+0.00032 +- 0.00000);  NLO(m_t) 1.04316 (+0.00317 +- 0.00001);  NLO all 1.04053 (+0.00054 +- 0.00001);  running 1.04328 (+0.00329 +- 0.00001);  running all 1.04383 (+0.00383 +- 0.00001)
+  abs_y_top_0-2.5 bin 0-0.35 (p* < 100): run7 tables 1.01056 (-0.00000 +- 0.00000);  LO(m_t) 1.01056;  fixed G 1.01104 (+0.00048 +- 0.00000);  fixed all 1.01065 (+0.00008 +- 0.00000);  NLO(m_t) 1.01138 (+0.00081 +- 0.00001);  NLO all 1.01070 (+0.00014 +- 0.00000);  running 1.01141 (+0.00085 +- 0.00000);  running all 1.01155 (+0.00099 +- 0.00000)
+(90 s)

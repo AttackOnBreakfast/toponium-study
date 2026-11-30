@@ -36,4 +36,4 @@
   3P: residue shape against Podolsky-Pauling (max dev / max)      3.02e-05  (target 1e-04) ok
   3P: norm Int|Res F|^2 / Res G(0) - 1                            3.40e-05  (target 5e-04) ok
 
-27/27 checks passed (86 s)
+27/27 checks passed (87 s)

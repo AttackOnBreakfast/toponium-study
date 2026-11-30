@@ -1,0 +1,49 @@
+(a) completeness
+  PASS  all 102 expected files present
+  PASS  no stray files
+(b) CSVs well formed
+  PASS  60 CSVs: equal row lengths, finite K, whole column names
+(c) identities between stages (same events, same tables): max |dK| over all bins, runs, p* cuts
+  PASS  4_width_kfactors K[LO(m_t)] = 5_matching K[LO excess]: max |dK| = 0.0e+00 over 1490 bins
+  PASS  4_width_kfactors K[NLO(m_t)] = 5_matching K[LO excess; NLO width in G]: max |dK| = 0.0e+00 over 1490 bins
+  PASS  5_matching K[NNLO baseline mu=1m_t] = 6_potential K[stage 5 (no a2; octet Coulomb(25))]: max |dK| = 0.0e+00 over 1490 bins
+(d) validation: stage 4 K[run7 tables] against the study's run 7/8 CSVs (pull = dK / combined MC error)
+  PASS  ext_mt170p00_13TeV p* < 100: 59 bins, mean pull -0.00, rms 0.87, max |pull| 2.54
+  PASS  ext_mt170p00_13TeV p* < 50: 52 bins, mean pull -0.09, rms 0.89, max |pull| 2.64
+  PASS  ext_mt171p25_13TeV p* < 100: 60 bins, mean pull +0.34, rms 0.84, max |pull| 2.27
+  PASS  ext_mt171p25_13TeV p* < 50: 53 bins, mean pull +0.15, rms 0.83, max |pull| 2.07
+  PASS  ext_mt172p50_13TeV p* < 100: 60 bins, mean pull -0.08, rms 1.14, max |pull| 2.28
+  PASS  ext_mt172p50_13TeV p* < 50: 53 bins, mean pull -0.08, rms 1.18, max |pull| 2.37
+  PASS  ext_mt173p75_13TeV p* < 100: 60 bins, mean pull +0.24, rms 1.08, max |pull| 2.78
+  PASS  ext_mt173p75_13TeV p* < 50: 53 bins, mean pull +0.38, rms 1.07, max |pull| 2.81
+  PASS  ext_mt175p00_13TeV p* < 100: 60 bins, mean pull +0.04, rms 0.98, max |pull| 2.66
+  PASS  ext_mt175p00_13TeV p* < 50: 53 bins, mean pull +0.09, rms 0.93, max |pull| 2.64
+  PASS  ext_mt170p00_8TeV p* < 100: 16 bins, mean pull +0.07, rms 1.10, max |pull| 2.22
+  PASS  ext_mt170p00_8TeV p* < 50: 10 bins, mean pull -0.10, rms 1.09, max |pull| 1.66
+  PASS  ext_mt171p25_8TeV p* < 100: 17 bins, mean pull +0.11, rms 1.01, max |pull| 2.03
+  PASS  ext_mt171p25_8TeV p* < 50: 11 bins, mean pull -0.08, rms 0.60, max |pull| 1.12
+  PASS  ext_mt172p50_8TeV p* < 100: 17 bins, mean pull +0.31, rms 0.83, max |pull| 1.94
+  PASS  ext_mt172p50_8TeV p* < 50: 11 bins, mean pull +0.39, rms 0.78, max |pull| 1.82
+  PASS  ext_mt173p75_8TeV p* < 100: 17 bins, mean pull +0.50, rms 0.67, max |pull| 2.21
+  PASS  ext_mt173p75_8TeV p* < 50: 11 bins, mean pull +0.30, rms 0.57, max |pull| 1.14
+  PASS  ext_mt175p00_8TeV p* < 100: 17 bins, mean pull +0.42, rms 0.81, max |pull| 1.53
+  PASS  ext_mt175p00_8TeV p* < 50: 11 bins, mean pull +0.08, rms 0.75, max |pull| 1.46
+(e) summary_<E>TeV.txt against the CSVs (p* < 100, printed to 5 decimals)
+  PASS  4_width_kfactors/summary_13TeV.txt: 160 numbers, max |summary - CSV| = 5.0e-06
+  PASS  4_width_kfactors/summary_8TeV.txt: 120 numbers, max |summary - CSV| = 5.0e-06
+  PASS  6_potential/summary_13TeV.txt: 120 numbers, max |summary - CSV| = 5.0e-06
+  PASS  6_potential/summary_8TeV.txt: 90 numbers, max |summary - CSV| = 4.8e-06
+(f) stage 1 estimate (run 6 events at 173, f1 = 2/7) against stage 4 (exact colour split), m_t = 172.5, m_tt 250-400, p* < 100: Delta K = K[scenario] - K[LO]
+  PASS  fixed G      estimate +0.00201, stage 4 +0.00193
+  PASS  fixed all    estimate +0.00028, stage 4 +0.00028
+  PASS  NLO(m_t)     estimate +0.00341, stage 4 +0.00328
+  PASS  NLO all      estimate +0.00046, stage 4 +0.00046
+  PASS  running      estimate +0.00355, stage 4 +0.00341
+  PASS  running all  estimate +0.00412, stage 4 +0.00395
+(g) stage 0 solver checks
+  PASS  stage 0: 27/27 checks passed
+(h) stage 6 checks: [BKS] c2 = 3 a2
+  PASS  n = 1: c2 = 467.40, 3 a2 = 467.52 (-0.03%)
+  PASS  n = 2: c2 = 467.40, 3 a2 = 467.52 (-0.03%)
+
+ALL PASSED
