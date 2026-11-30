@@ -9,6 +9,6 @@
 
 source ~/.local/bin/env
 export UV_PYTHON_PREFERENCE=only-managed
-cd /mnt/home/filippo3/MG5_aMC_v2_9_27/toponium_study_ext/extended
+cd "${SLURM_SUBMIT_DIR:?submit with sbatch from extended/}"      # extended/ (the submit scripts cd there)
 if [ "$1" = "summary" ]; then uv run python -W ignore 4_width_kfactors.py summary "$2"
 else uv run python -W ignore 4_width_kfactors.py kfactors "$1"; fi

@@ -1,16 +1,25 @@
-# extended/ (local branch `extended`, worktree ../toponium_study_ext)
+# extended/
 
-Local only: the branch `extended` is never merged into master and never pushed (a local pre-push hook in the main
-checkout's .git/hooks refuses it; branch.extended.pushRemote = no_push). Nothing in the public repo changes: tracked
-files outside extended/ (toponium.py, 6_tfactors.py, .gitignore, ...) are not edited, not even on this branch; they
-are imported read only (topo_ext.load_stage).
+Part of the public repo `AttackOnBreakfast/toponium-study` since 2026-11-30 (merged into master from the branch
+`extended`). The study's files outside extended/ (toponium.py, 6_tfactors.py, ...) are imported read only
+(topo_ext.load_stage, study_file): extended/ never changes their behaviour.
 
-Goal (user, 2026-11-27): reproduce independently what M. Yanez Reyes built on the open items of the Baer-Barger review
-(his note v2): NNLO fixed-order subtraction, P wave, potential beyond one loop + uncertainty budget, his NLO hard x soft
-factor eps_H; and the width study asked by the professor (fixed Gamma(170) in G only and everywhere, NLO width of Chen
-et al., running Gamma(E,p)). Plan: ~/.claude/plans/shimmying-tumbling-phoenix-of-c924e06c-076c-4969-8afa-c13a953c2672.md.
+Goal: reproduce independently the work beyond LO in M. Yanez Reyes' internal note v2. This covers the NNLO fixed-order
+subtraction, the P wave, the potential beyond one loop with its uncertainty budget, and the NLO hard × soft factor
+eps_H. It also holds the width study the professor asked for: fixed Gamma(170) in G only and everywhere, the NLO width
+of Chen et al., and a running Gamma(E,p). README.md has the answers and the map of results; COMPARISON.md maps the
+note's entries to our files.
 
-One library topo_ext.py (new solver: l = 0, 1, any width model, Born series on the same matrices) + numbered stages,
-equation-mapped style as the parent study. Run from this folder: `uv run python <stage>.py` (uv project of the parent).
-Results in extended/results/<stage>/; event npz outside the repo (../output/ext_<run>/). HPCC: rsync this folder to
-/mnt/home/filippo3/MG5_aMC_v2_9_27/toponium_study_ext/; the user runs every cluster command.
+**The repo is public: never commit the note's numbers.** That means its K′ values, budget percentages and JSON data.
+COMPARISON.md names the entries only.
+
+One library, topo_ext.py: a new solver for l = 0, 1 with any width model and the Born series on the same matrices.
+Around it are numbered stages, in the equation-mapped style of the parent study, and check_results.py.
+- Run from this folder: `uv run python <stage>.py` (the uv project of the parent).
+- Results go to extended/results/<stage>/. Factor tables (results/**/tables/) are gitignored.
+- Event npz live outside the repo, in ../../output/ext_<run>/.
+- After new results, run check_results.py: everything must PASS before a commit.
+
+HPCC: the user copies this folder to the cluster by rsync and runs every cluster command. Only /mnt/home/filippo3 and
+/mnt/scratch/filippo3 may be touched there. The hpcc/ scripts find their own folder (submit: `dirname $0`; slurm:
+$SLURM_SUBMIT_DIR).

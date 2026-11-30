@@ -1,8 +1,8 @@
 #!/bin/bash
 # Stage 5: T tables per mass -> matched K' for the runs of that mass at 13 and 8 TeV.
-# Usage (from toponium_study_ext/extended):  CONSTRAINT=amd24 bash hpcc/submit_stage5.sh
+# Usage (from extended/):  CONSTRAINT=amd24 bash hpcc/submit_stage5.sh
 set -e
-cd /mnt/home/filippo3/MG5_aMC_v2_9_27/toponium_study_ext/extended
+cd "$(dirname "$0")/.."                      # extended/, wherever the checkout is
 CONS=""
 [ -n "$CONSTRAINT" ] && CONS="--constraint=$CONSTRAINT"
 for m in 170.00 171.25 172.50 173.75 175.00; do

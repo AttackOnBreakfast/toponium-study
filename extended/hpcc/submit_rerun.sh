@@ -1,9 +1,9 @@
 #!/bin/bash
 # Rerun of the K-factors after a change in the reweighting (no new samples, no colour split): stage 4 K per run ->
 # summaries; stage 5 tables (only the missing ones are computed) -> K' per run.
-# Usage (from toponium_study_ext/extended):  CONSTRAINT=amd24 bash hpcc/submit_rerun.sh
+# Usage (from extended/):  CONSTRAINT=amd24 bash hpcc/submit_rerun.sh
 set -e
-cd /mnt/home/filippo3/MG5_aMC_v2_9_27/toponium_study_ext/extended
+cd "$(dirname "$0")/.."                      # extended/, wherever the checkout is
 source ~/.local/bin/env
 export UV_PYTHON_PREFERENCE=only-managed
 CONS=""

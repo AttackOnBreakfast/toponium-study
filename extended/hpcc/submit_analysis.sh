@@ -1,8 +1,8 @@
 #!/bin/bash
 # After all stage-2 samples are done: colour split of every g g sample -> K-factors of all 10 runs -> summaries.
-# Usage (from toponium_study_ext/extended):  CONSTRAINT=amd24 bash hpcc/submit_analysis.sh
+# Usage (from extended/):  CONSTRAINT=amd24 bash hpcc/submit_analysis.sh
 set -e
-cd /mnt/home/filippo3/MG5_aMC_v2_9_27/toponium_study_ext/extended
+cd "$(dirname "$0")/.."                      # extended/, wherever the checkout is
 source ~/.local/bin/env
 export UV_PYTHON_PREFERENCE=only-managed
 CONS=""

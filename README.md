@@ -5,12 +5,23 @@ threshold effects in off-shell `t t~`, following Fuks, Hagiwara, Ma, Zheng, arXi
 (EPJC 85 (2025) 157), with the Green's function computed as in Jezabek, Kuhn, Teubner,
 Z. Phys. C 56 (1992) 653 (JKT).
 
-**Read `writeup.tex` / `writeup.pdf` first.** It explains what Fuks et al. do, what we do,
-how they are compared, the solver step by step with JKT equation numbers, and all results.
+## Start here
+
+| You want | Go to |
+|---|---|
+| The method and the results of the LO study | `writeup.pdf`: what Fuks et al. do, what we do, the solver step by step with JKT equation numbers, stages 0–6 up to the m_t scan (run 7) |
+| The final 13 TeV K-factors (LO matrix-element reweighting) | `results/6_tfactors/run6_final_kfactors_13TeV/kfactors_final/` (one CSV per binning) |
+| K-factors against m_t, 13 and 8 TeV (runs 7, 8) | `results/6_tfactors/toponium_kfactors_mtscan_13TeV/`, `…_8TeV/` (CSVs + README), `run7_mtscan_summary.txt`, `run8_mtscan_summary.txt` |
+| Top-width conventions and the m_t dependence; K′ matched to NNLO; potential beyond one loop | **`extended/README.md`** (results, map of every file, comparison with M. Yanez Reyes' note in `extended/COMPARISON.md`) |
+| How to run a stage | "Run order" below; cluster jobs in `hpcc/` |
+
+Every stage writes `results/<stage>/summary.txt`: start there, then the CSVs and plots next to it.
 
 ## Files
 
-Eight Python files (one library and seven scripts you run) and one shell script, stage 7.
+`toponium.py` (the library), seven stage scripts `0_*.py` … `6_*.py`, stage 7 (`7_pineappl_kfactors.sh`,
+`7_matched_kprime.py`), the MSU HPCC job scripts of runs 7 and 8 in `hpcc/`, and the extended work in `extended/`
+(its own library and stages, see `extended/README.md`).
 
 `toponium.py` is the only library. It holds six classes, top to bottom:
 
@@ -50,6 +61,7 @@ environment itself is `.venv/`). First time only: `uv sync`. Then run each stage
 | 5 | `5_comparison_tables.py` | CSV tables (parameters, V vs Q^2, G on E-p grids; colour singlet) for comparing with an independent solver | ~1 min |
 | 6 | `6_tfactors.py` | toponium K-factors at 13 TeV in the ATLAS/CMS binnings: LO MadGraph with \|G1/G0\|^2 on the gg colour singlet and \|G8/G0\|^2 on the octet (gg and qqbar) in MATRIX1, our G with CT25NNLO's alpha_s(Q). `uv run --with six python 6_tfactors.py <cmd> RUN`; runs below | ~4-5 h per run |
 | 7 | `7_pineappl_kfactors.sh` | the run-7/8 K-factors written into the CTEQ-TEA top-pair PineAPPL grids (MATRIX NNLO; copied from `/mnt/research/CTEQ-TEA/top_grids` on the MSU HPCC into the gitignored `grids/top_grids/<m_t>/`; `-INTEGRATED` grids skipped) with `pineappl write --scale-by-bin` -> `grids/topo/<m_t>/`; then `pineappl convolve` of SM and SM x K with CT25NNLO (all orders, central scales) -> `results/7_pineappl/CT25NNLO/<m_t>/<dataset>.csv` + `summary.txt`. Needs the `pineappl` CLI. `bash 7_pineappl_kfactors.sh [grids \| convolve [PDF]]` | ~2 + 2 min |
+| 7 | `7_matched_kprime.py` | writes M. Yanez Reyes' K′ matched to NNLO (his note v2) as K-factor CSVs; `KSET=matched bash 7_pineappl_kfactors.sh` then scales the same grids by K′ instead of the LO K. Reads his data from the local, gitignored `talk/partIV_data/`; our own matched K′ is in `extended/` | ~1 min |
 
 Each stage writes `results/<stage>/summary.txt` (+ figures).
 
@@ -61,8 +73,8 @@ Each stage writes `results/<stage>/summary.txt` (+ figures).
 | `run5_window_kfactors_13TeV` | the window design (K = 1 + Delta/SM_full, Delta from samples generated only in W <= 350, p* <= 100; \|G/G0\|^2 for p* < 80; four octet potentials), with the seeds of M. Yanez Reyes's independent calculation, for the comparison | `table run5`, `setup`/`smoke`/`run`, `kfactors run5_window_kfactors_13TeV [CSV ...]` |
 | **`run6_final_kfactors_13TeV`** | **final K-factors**: own SM_full (10M), q q~ and q~ q window samples, full-phase-space check. Plain CSVs per binning in `kfactors_final/` | `setup`/`smoke`/`run`/`kfactors`/`export`/`arbiter` |
 | run 6, `octetcheck` | singlet only vs singlet + octet, one extra gg window sample + gg LO samples (`octet_check.txt`). First CMS m_tt bin [250, 400]: gg singlet events only (Fuks's sample) K = 1.229; gg all colours 1.061 (+ octet 1.055); pp 1.049; pp + octet 1.042 (final). The octet repulsion removes 13.5% of the singlet excess | `octetcheck run6_final_kfactors_13TeV` |
-| `run7_mt{170p00,171p25,172p50,173p75,175p00}_13TeV` | m_t scan: run 6's design at each m_t, Gamma_t scaled at LO (`top_width`), its own G0(E, p; m_t, Gamma_t) and window 2 m_t - 20 <= W <= 2 m_t + 4; singlet full JKT (two-loop alpha_s, alpha_s(mZ) = 0.12), octet coulomb_as25. Run on the MSU HPCC (`submit_mtscan.sh`, `slurm_*.sh`). K vs m_t: `run7_mtscan_summary.txt`; per-mass CSVs with a README: `toponium_kfactors_mtscan_13TeV/` (+ `.zip`) | per run: `setup`/`smoke`/`one RUN NAME`/`kfactors`/`export`; then `mtscan` |
-| `run8_mt{170p00,171p25,172p50,173p75,175p00}_8TeV` | run 7 at 8 TeV (ebeam 4000 GeV): same m_t, Gamma_t and G tables per mass (copied from run 7's results dir by `setup`, else recomputed: they do not depend on sqrt(s)), own seeds (10000 + 200 i), only the 8 TeV binnings (ATLAS 8 TeV l+jets m_tt and pT_t; CMS 8 TeV dilepton \|y_t\| x pT_t and its 1D axes). HPCC: `bash submit_mtscan.sh 8TeV`. K vs m_t: `run8_mtscan_summary.txt` | per run as run 7; then `mtscan 8TeV` |
+| `run7_mt{170p00,171p25,172p50,173p75,175p00}_13TeV` | m_t scan: run 6's design at each m_t, Gamma_t scaled at LO (`top_width`), its own G0(E, p; m_t, Gamma_t) and window 2 m_t - 20 <= W <= 2 m_t + 4; singlet full JKT (two-loop alpha_s, alpha_s(mZ) = 0.12), octet coulomb_as25. Run on the MSU HPCC (`hpcc/submit_mtscan.sh`, `hpcc/slurm_*.sh`). K vs m_t: `run7_mtscan_summary.txt`; per-mass CSVs with a README: `toponium_kfactors_mtscan_13TeV/` (+ `.zip`) | per run: `setup`/`smoke`/`one RUN NAME`/`kfactors`/`export`; then `mtscan` |
+| `run8_mt{170p00,171p25,172p50,173p75,175p00}_8TeV` | run 7 at 8 TeV (ebeam 4000 GeV): same m_t, Gamma_t and G tables per mass (copied from run 7's results dir by `setup`, else recomputed: they do not depend on sqrt(s)), own seeds (10000 + 200 i), only the 8 TeV binnings (ATLAS 8 TeV l+jets m_tt and pT_t; CMS 8 TeV dilepton \|y_t\| x pT_t and its 1D axes). HPCC: `bash hpcc/submit_mtscan.sh 8TeV`. K vs m_t: `run8_mtscan_summary.txt` | per run as run 7; then `mtscan 8TeV` |
 | `etat_template` | the eta_t template (`../models/SM_EtaT`, M = 343, Gamma = 2.8 GeV, gEtat re-tuned to 1.784 at m_t = 172.5) as K = 1 + f sigma_eta(bin)/SM_full(bin) against the matrix-element-reweighting K-factors of runs 7 and 8 at m_t = 172.5 (same SM_full per bin, observables, CT25NNLO, LO). One eta_t sample, three constant normalisations f (same shape): Gamma_gg (g g coupling from Gamma(eta_t -> g g) = 5.5 MeV), NRQCD_NNLO (arXiv:2611.03782 Table I), equal_rate (= the reweighting total Delta). `etat_plot`: all observables on one page (`plots/all_observables.png`). eta_t samples 200k each in `../output/etat_template/` (decay-chain syntax: bwcutoff restricts m_WbWb to 343 +- 42 GeV) | `etat` (~15 min) |
 
 ## Reproduction

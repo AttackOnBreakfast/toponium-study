@@ -23,10 +23,10 @@ T-factor per bin = sigma_with / sigma_without.
                             (own SM_full 10 x 1M; SM_win, topo_win gg and qqbar, 1M each) at that m_t, Gamma_t scaled at LO
                             from 1.49 GeV at 173 (top_width); window W <= 2 m_t + 4, selection 2 m_t - 20 <= W <= 2 m_t + 4;
                             singlet = full JKT (its two-loop alpha_s, alpha_s(mZ) = 0.12), octet = coulomb_as25 only;
-                            tables per mass (table_mt, made by setup); no check sample. MSU HPCC: submit_mtscan.sh
+                            tables per mass (table_mt, made by setup); no check sample. MSU HPCC: hpcc/submit_mtscan.sh
   run8_mt<m>_8TeV          run 7 at 8 TeV (ebeam 4000 GeV), same five m_t, Gamma_t, and the same G tables per mass (copied from
                             run 7's results dir by setup, else made by table_mt: they do not depend on sqrt(s)); own seeds
-                            10000 + 200 i; only the 8 TeV binnings (BINNINGS_8TEV). MSU HPCC: bash submit_mtscan.sh 8TeV
+                            10000 + 200 i; only the 8 TeV binnings (BINNINGS_8TEV). MSU HPCC: bash hpcc/submit_mtscan.sh 8TeV
 alpha_s everywhere (runs 1-6) = CT25NNLO's alpha_s(Q), as CTEQ use it: MadGraph takes alpha_s from the PDF (LHAPDF), and the
 JKT potential behind G uses the same LHAPDF alpha_s(Q) in (13) instead of JKT's two-loop (14).
 
@@ -2467,7 +2467,7 @@ if __name__ == "__main__":
         sys.exit(f"scan must be one of {list(MT_SCANS)}")
     if cmd == "mtscan":                            # runs 7 / 8: K vs m_t over the five mass points  (mtscan [8TeV])
         mt_summary(scan)
-    elif cmd == "mtscan_names":                    # the scan's run names, one per line (for submit_mtscan.sh)
+    elif cmd == "mtscan_names":                    # the scan's run names, one per line (for hpcc/submit_mtscan.sh)
         print("\n".join(n for n in RUNS if n.startswith(f"{MT_SCANS[scan]}_mt")))
     elif cmd == "table":
         table_window() if sys.argv[2:3] == ["run5"] else table()

@@ -10,7 +10,7 @@
 module load LHAPDF/6.5.4-GCC-12.3.0          # also brings GCC (gfortran)
 source ~/.local/bin/env
 export UV_PYTHON_PREFERENCE=only-managed
-cd /mnt/home/filippo3/MG5_aMC_v2_9_27/toponium_study_ext/extended
+cd "${SLURM_SUBMIT_DIR:?submit with sbatch from extended/}"      # extended/ (the submit scripts cd there)
 uv run --with six python -W ignore 3_colour_split.py setup
 uv run --with six python -W ignore 3_colour_split.py test
 uv run --with six python -W ignore 3_colour_split.py split "$@"
