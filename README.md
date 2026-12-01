@@ -9,7 +9,7 @@ Z. Phys. C 56 (1992) 653 (JKT).
 
 | You want | Go to |
 |---|---|
-| The method and the results of the LO study | `writeup.pdf`: what Fuks et al. do, what we do, the solver step by step with JKT equation numbers, stages 0–6 up to the m_t scan (run 7) |
+| The method of the LO study | `toponium.py`: each class opens with an EQUATION MAP (paper equation → code); the stage table below; each stage's `results/<stage>/summary.txt` |
 | The final 13 TeV K-factors (LO matrix-element reweighting) | `results/6_tfactors/run6_final_kfactors_13TeV/kfactors_final/` (one CSV per binning) |
 | K-factors against m_t, 13 and 8 TeV (runs 7, 8) | `results/6_tfactors/toponium_kfactors_mtscan_13TeV/`, `…_8TeV/` (CSVs + README), `run7_mtscan_summary.txt`, `run8_mtscan_summary.txt` |
 | Top-width conventions and the m_t dependence; K′ matched to NNLO; potential beyond one loop | **`extended/README.md`** (results, map of every file, comparison with M. Yanez Reyes' note in `extended/COMPARISON.md`) |

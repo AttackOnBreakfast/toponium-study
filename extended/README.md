@@ -1,6 +1,6 @@
 # extended/ — beyond the LO toponium K-factors
 
-This folder extends the study one level up (`../README.md`, `../writeup.pdf`). It has its own solver library
+This folder extends the study one level up (`../README.md`). It has its own solver library
 (`topo_ext.py`) and numbered stages, and it never modifies the study's files: those are imported read only.
 
 It does two things:

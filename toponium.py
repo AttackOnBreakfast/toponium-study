@@ -24,7 +24,7 @@ files store -G; FuksTables flips it on loading.
 Events.weights takes G from any source (FuksTables, CoulombExact, LSSolver): the events, cuts
 and weight are the same for all of them, so differences in the final plots come from G alone.
 
-Where we fill in what JKT leave open (writeup.tex, last section):
+Where we fill in what JKT leave open:
   - grid: JKT's subintervals split once more, breaks 0, 4, 16, 60, m_t GeV (0_solver_checks.py (f))
   - A(p) of (22) on a fine auxiliary Gauss-Legendre rule graded towards q = p
   - K between the grid nodes by cubic-spline interpolation

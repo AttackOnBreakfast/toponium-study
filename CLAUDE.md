@@ -3,7 +3,9 @@
 A self-contained physics-analysis project layered on top of MadGraph, not part of the
 framework: a from-scratch NRQCD Green's-function solver for toponium/threshold effects in
 off-shell `t t~` (following Fuks et al., arXiv:2411.18962, solved as in JKT, Z. Phys. C 56 (1992) 653).
-`README.md` has the layout and run order; `writeup.tex` is the methodology note for the group.
+`README.md` has the layout and run order. The repo holds no .tex/.pdf except, later, the proceedings: the
+LaTeX working notes for the manuscript (`notes/toponium_notes.tex`, Part I LO + Part II extended/) and other
+private aids live in the gitignored `notes/`.
 One library, `toponium.py` (six classes). The user wants
 few files and easy navigation: don't split it into modules or packages again. Stages `0_solver_checks.py` .. `6_tfactors.py` run from this
 folder and write `results/<stage>/`. Keep the equation-mapped style: EQUATION MAP headers,

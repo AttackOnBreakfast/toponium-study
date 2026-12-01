@@ -39,3 +39,6 @@ results/6_tfactors/run6_final_kfactors_13TeV/preview_qq_mirror/
 grids/
 # Stage 7 predictions from those grids: kept local for now
 results/7_pineappl/
+
+# LaTeX working notes for the manuscript and other private aids: local only
+notes/

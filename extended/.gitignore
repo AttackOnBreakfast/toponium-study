@@ -3,5 +3,3 @@ results/**/tables/
 results/**/*_p80.dat
 results/**/_cache*
 
-# local paper-draft notes (not for the public repo)
-manuscript/
